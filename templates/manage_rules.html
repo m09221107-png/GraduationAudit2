@@ -1,0 +1,824 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>إدارة معايير التدقيق | مدقق مشاريع التخرج</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700;800&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0,0&display=block"
+          rel="stylesheet">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <script src="{{ url_for('static', filename='js/main.js') }}" defer></script>
+</head>
+
+<body class="admin-rules-page">
+
+    <!-- الشريط العلوي -->
+    <header class="site-header">
+        <div class="container header-inner">
+
+            <button type="button"
+                    class="guide-header-back"
+                    onclick="goBack()"
+                    aria-label="رجوع"
+                    title="رجوع">
+                <span class="material-symbols-outlined">arrow_forward</span>
+            </button>
+
+            <a class="brand"
+               href="{{ url_for('home') }}"
+               aria-label="العودة إلى الرئيسية">
+
+                <span class="brand-mark">
+                    <span class="material-symbols-outlined">fact_check</span>
+                </span>
+
+                <span class="brand-copy">
+                    <strong>مدقق مشاريع التخرج</strong>
+                    <small>كلية تقنية المعلومات | جامعة مصراتة</small>
+                </span>
+
+            </a>
+
+            <nav class="main-nav" aria-label="القائمة الرئيسية">
+
+                <a href="{{ url_for('home') }}#home">
+                    الرئيسية
+                </a>
+
+                <a class="active" href="{{ url_for('admin_dashboard') }}">
+                    لوحة المسؤول
+                </a>
+
+                <a href="{{ url_for('profile') }}">
+                    الملف الشخصي
+                </a>
+
+                <a href="{{ url_for('home') }}#about">
+                    عن المنصة
+                </a>
+
+                <a href="{{ url_for('home') }}#services">
+                    الخدمات
+                </a>
+
+                <a href="{{ url_for('home') }}#steps">
+                    طريقة الاستخدام
+                </a>
+
+            </nav>
+
+            <div class="header-actions">
+
+                {% if session.get('role') == 'student' %}
+                    <a href="{{ url_for('student_notifications') }}"
+                       class="notification-bell"
+                       title="الإشعارات"
+                       aria-label="الإشعارات">
+
+                        <span class="material-symbols-outlined">notifications</span>
+
+                        {% if unread_notifications_count > 0 %}
+                            <span class="notification-badge">
+                                {{ unread_notifications_count }}
+                            </span>
+                        {% endif %}
+
+                    </a>
+                {% endif %}
+
+                <form action="{{ url_for('logout') }}" method="POST">
+                    <button type="submit"
+                            class="button button-outline button-small">
+                        <span class="material-symbols-outlined">logout</span>
+                        تسجيل الخروج
+                    </button>
+                </form>
+
+                <a class="button button-primary button-small"
+                   href="{{ url_for('register') }}">
+                    إنشاء حساب
+                </a>
+
+            </div>
+
+        </div>
+    </header>
+
+
+    <main class="container rules-page-main">
+
+        <!-- مقدمة الصفحة -->
+        <section class="rules-hero">
+
+            <div class="rules-hero-content">
+
+                <div class="rules-hero-label">
+                    <span class="material-symbols-outlined">tune</span>
+                    إدارة إعدادات المنصة
+                </div>
+
+                <h1>
+                    إدارة معايير
+                    <span>التدقيق</span>
+                </h1>
+
+                <p>
+                    تحكّمي في معايير تدقيق مشاريع التخرج، وحدّدي القيم المطلوبة
+                    وفق دليل الكلية، مع إمكانية تحديث المعايير وإدارتها في أي وقت.
+                </p>
+
+                <a href="#add-rule" class="rules-hero-button">
+                    <span class="material-symbols-outlined">add_circle</span>
+                    إضافة معيار جديد
+                </a>
+
+            </div>
+
+            <div class="rules-hero-art" aria-hidden="true">
+                <div class="rules-art-circle rules-art-circle-one"></div>
+                <div class="rules-art-circle rules-art-circle-two"></div>
+
+                <div class="rules-art-card">
+                    <span class="material-symbols-outlined">fact_check</span>
+                    <div class="rules-art-lines">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </div>
+                    <div class="rules-art-check">
+                        <span class="material-symbols-outlined">check</span>
+                    </div>
+                </div>
+
+                <span class="rules-art-star rules-art-star-one">✦</span>
+                <span class="rules-art-star rules-art-star-two">✧</span>
+            </div>
+
+            <div class="rules-hero-bottom">
+                <span>معايير واضحة</span>
+                <span class="rules-hero-dot"></span>
+                <span>إدارة مرنة</span>
+                <span class="rules-hero-dot"></span>
+                <span>تدقيق أكثر دقة</span>
+            </div>
+
+        </section>
+
+
+        <!-- رسالة النظام -->
+        {% if message %}
+            <div class="rules-system-message" role="status">
+                <span class="material-symbols-outlined">info</span>
+                <p>{{ message }}</p>
+            </div>
+        {% endif %}
+
+
+        <!-- ملخص المعايير -->
+        <section class="rules-overview">
+
+            <div class="rules-section-heading">
+                <div>
+                    <span class="rules-section-kicker">نظرة عامة</span>
+                    <h2>ملخص المعايير</h2>
+                </div>
+
+                <span class="rules-overview-icon material-symbols-outlined">
+                    analytics
+                </span>
+            </div>
+
+            <div class="rules-overview-card">
+
+                <div class="rules-overview-item">
+                    <div class="rules-overview-icon-box">
+                        <span class="material-symbols-outlined">rule</span>
+                    </div>
+
+                    <div>
+                        <span>إجمالي المعايير</span>
+                        <strong>{{ rules|length }}</strong>
+                    </div>
+                </div>
+
+                <div class="rules-overview-divider"></div>
+
+                <div class="rules-overview-item">
+                    <div class="rules-overview-icon-box rules-overview-icon-soft">
+                        <span class="material-symbols-outlined">settings_suggest</span>
+                    </div>
+
+                    <div>
+                        <span>إدارة المعايير</span>
+                        <strong>مرنة ومباشرة</strong>
+                    </div>
+                </div>
+
+                <div class="rules-overview-divider"></div>
+
+                <div class="rules-overview-item">
+                    <div class="rules-overview-icon-box rules-overview-icon-lime">
+                        <span class="material-symbols-outlined">verified</span>
+                    </div>
+
+                    <div>
+                        <span>مصدر المعايير</span>
+                        <strong>دليل الكلية</strong>
+                    </div>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- إضافة معيار -->
+        <section class="rules-add-section" id="add-rule">
+
+            <div class="rules-section-heading rules-add-heading">
+
+                <div>
+                    <span class="rules-section-kicker">إعداد معيار جديد</span>
+                    <h2>إضافة معيار للتدقيق</h2>
+                    <p>
+                        أدخلي بيانات المعيار وحددي القيمة التي يجب أن يلتزم بها ملف المشروع.
+                    </p>
+                </div>
+
+                <div class="rules-heading-icon">
+                    <span class="material-symbols-outlined">playlist_add</span>
+                </div>
+
+            </div>
+
+            <div class="rules-form-card">
+
+                <form id="rule-form"
+                      method="POST"
+                      action="{{ url_for('manage_rules') }}">
+
+                    <div class="rules-form-intro">
+                        <span class="material-symbols-outlined">edit_note</span>
+                        <div>
+                            <strong>بيانات المعيار</strong>
+                            <span>جميع الحقول المعلّمة مطلوبة</span>
+                        </div>
+                    </div>
+
+
+                    <div class="rules-form-grid">
+
+                        <!-- اسم المعيار -->
+                        <div class="rules-field rules-field-full">
+                            <label for="rule-name">
+                                اسم المعيار
+                                <span>*</span>
+                            </label>
+
+                            <div class="rules-input-wrap">
+                                <span class="material-symbols-outlined">title</span>
+
+                                <input id="rule-name"
+                                       name="name"
+                                       type="text"
+                                       maxlength="200"
+                                       required
+                                       placeholder="مثال: حجم خط النص">
+                            </div>
+                        </div>
+
+
+                        <!-- نوع المستند -->
+                        <div class="rules-field">
+                            <label for="document-type">
+                                نوع المستند
+                                <span>*</span>
+                            </label>
+
+                            <div class="rules-input-wrap">
+                                <span class="material-symbols-outlined">description</span>
+
+                                <select id="document-type"
+                                        name="documentType"
+                                        required>
+                                    <option value="">اختاري نوع المستند</option>
+                                    <option value="final_report">التقرير النهائي</option>
+                                    <option value="proposal">مقترح المشروع</option>
+                                </select>
+
+                                <span class="material-symbols-outlined rules-select-arrow">
+                                    expand_more
+                                </span>
+                            </div>
+                        </div>
+
+
+                        <!-- تصنيف المعيار -->
+                        <div class="rules-field">
+                            <label for="rule-category">
+                                تصنيف المعيار
+                                <span>*</span>
+                            </label>
+
+                            <div class="rules-input-wrap">
+                                <span class="material-symbols-outlined">category</span>
+
+                                <select id="rule-category"
+                                        name="category"
+                                        required>
+                                    <option value="">اختاري التصنيف</option>
+                                    <option value="page">إعدادات الصفحة</option>
+                                    <option value="text">تنسيق النص</option>
+                                    <option value="headings">العناوين</option>
+                                    <option value="paragraphs">الفقرات</option>
+                                    <option value="content">الأقسام المطلوبة</option>
+                                    <option value="references">المراجع</option>
+                                    <option value="tables_figures">الجداول والأشكال</option>
+                                    <option value="other">أخرى</option>
+                                </select>
+
+                                <span class="material-symbols-outlined rules-select-arrow">
+                                    expand_more
+                                </span>
+                            </div>
+                        </div>
+
+
+                        <!-- نوع الفحص -->
+                        <div class="rules-field rules-field-full">
+                            <label for="check-type">
+                                نوع الفحص
+                                <span>*</span>
+                            </label>
+
+                            <div class="rules-input-wrap">
+                                <span class="material-symbols-outlined">manage_search</span>
+
+                                <select id="check-type"
+                                        name="checkType"
+                                        required>
+                                    <option value="">اختاري نوع الفحص</option>
+                                    <option value="font_size">حجم الخط</option>
+                                    <option value="font_name">نوع الخط</option>
+                                    <option value="font_color">لون الخط</option>
+                                    <option value="margins">هوامش الصفحة</option>
+                                    <option value="paper_size">حجم الورق</option>
+                                    <option value="orientation">اتجاه الصفحة</option>
+                                    <option value="line_spacing">تباعد الأسطر</option>
+                                    <option value="required_section">وجود قسم مطلوب</option>
+                                    <option value="title_word_count">عدد كلمات العنوان</option>
+                                    <option value="page_numbering">ترقيم الصفحات</option>
+                                    <option value="reference_format">تنسيق الإحالات المرجعية</option>
+                                </select>
+
+                                <span class="material-symbols-outlined rules-select-arrow">
+                                    expand_more
+                                </span>
+                            </div>
+
+                            <div class="rules-field-hint">
+                                <span class="material-symbols-outlined">info</span>
+                                <p>
+                                    اختيار نوع الفحص لا يعني بالضرورة أن محرك التدقيق يدعمه حاليًا.
+                                    يجب ربط كل نوع بالفحص المناسب.
+                                </p>
+                            </div>
+                        </div>
+
+
+                        <!-- القيمة المطلوبة -->
+                        <div class="rules-field">
+                            <label for="expected-value">
+                                القيمة المطلوبة
+                                <span>*</span>
+                            </label>
+
+                            <div class="rules-input-wrap">
+                                <span class="material-symbols-outlined">rule_settings</span>
+
+                                <input id="expected-value"
+                                       name="expectedValue"
+                                       type="text"
+                                       maxlength="500"
+                                       required
+                                       placeholder="مثال: 14 أو Times New Roman">
+                            </div>
+                        </div>
+
+
+                        <!-- صفحة الدليل -->
+                        <div class="rules-field">
+                            <label for="source-page">
+                                صفحة الدليل
+                            </label>
+
+                            <div class="rules-input-wrap">
+                                <span class="material-symbols-outlined">menu_book</span>
+
+                                <input id="source-page"
+                                       name="sourcePage"
+                                       type="text"
+                                       maxlength="50"
+                                       placeholder="مثال: 4">
+                            </div>
+                        </div>
+
+
+                        <!-- إمكانية التدقيق -->
+                        <div class="rules-field">
+                            <label for="automation-status">
+                                إمكانية التدقيق
+                                <span>*</span>
+                            </label>
+
+                            <div class="rules-input-wrap">
+                                <span class="material-symbols-outlined">automation</span>
+
+                                <select id="automation-status"
+                                        name="automationStatus"
+                                        required>
+                                    <option value="automatic">آلي</option>
+                                    <option value="partial">آلي جزئيًا</option>
+                                </select>
+
+                                <span class="material-symbols-outlined rules-select-arrow">
+                                    expand_more
+                                </span>
+                            </div>
+                        </div>
+
+
+                        <!-- أهمية المخالفة -->
+                        <div class="rules-field">
+                            <label for="rule-severity">
+                                أهمية المخالفة
+                                <span>*</span>
+                            </label>
+
+                            <div class="rules-input-wrap">
+                                <span class="material-symbols-outlined">priority_high</span>
+
+                                <select id="rule-severity"
+                                        name="severity"
+                                        required>
+                                    <option value="warning">تنبيه</option>
+                                    <option value="error">خطأ</option>
+                                </select>
+
+                                <span class="material-symbols-outlined rules-select-arrow">
+                                    expand_more
+                                </span>
+                            </div>
+                        </div>
+
+
+                        <!-- وصف المعيار -->
+                        <div class="rules-field rules-field-full">
+                            <label for="rule-description">
+                                وصف المعيار
+                            </label>
+
+                            <div class="rules-input-wrap rules-textarea-wrap">
+                                <span class="material-symbols-outlined">notes</span>
+
+                                <textarea id="rule-description"
+                                          name="description"
+                                          rows="4"
+                                          maxlength="1000"
+                                          placeholder="أضيفي تفاصيل أو توضيحات تساعد في فهم المعيار..."></textarea>
+                            </div>
+                        </div>
+
+                    </div>
+
+
+                    <div class="rules-form-footer">
+
+                        <p>
+                            <span class="material-symbols-outlined">lightbulb</span>
+                            تأكدي من مطابقة القيمة المدخلة لما ورد في دليل الكلية.
+                        </p>
+
+                        <button type="submit" class="rules-submit-button">
+                            <span class="material-symbols-outlined">save</span>
+                            حفظ المعيار
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </section>
+
+
+        <!-- قائمة المعايير -->
+        <section class="rules-list-section">
+
+            <div class="rules-section-heading">
+
+                <div>
+                    <span class="rules-section-kicker">مكتبة معايير التدقيق</span>
+                    <h2>المعايير المضافة</h2>
+                    <p>
+                        استعرضي المعايير المحفوظة وتحكّمي في حالتها وتفاصيلها.
+                    </p>
+                </div>
+
+                <a href="#add-rule" class="rules-add-small-button">
+                    <span class="material-symbols-outlined">add</span>
+                    معيار جديد
+                </a>
+
+            </div>
+
+
+            <div id="rules-list" class="rules-cards-grid">
+
+                {% if rules %}
+
+                    {% for rule in rules %}
+
+                        <article class="rule-card">
+
+                            <div class="rule-card-top">
+
+                                <div class="rule-card-icon">
+                                    <span class="material-symbols-outlined">
+                                        {% if rule.get('category') == 'page' %}
+                                            description
+                                        {% elif rule.get('category') == 'text' %}
+                                            format_size
+                                        {% elif rule.get('category') == 'headings' %}
+                                            title
+                                        {% elif rule.get('category') == 'paragraphs' %}
+                                            subject
+                                        {% elif rule.get('category') == 'content' %}
+                                            article
+                                        {% elif rule.get('category') == 'references' %}
+                                            library_books
+                                        {% elif rule.get('category') == 'tables_figures' %}
+                                            table_chart
+                                        {% else %}
+                                            tune
+                                        {% endif %}
+                                    </span>
+                                </div>
+
+                                <span class="rule-status
+                                    {{ 'rule-status-active' if rule.get('isActive', True) else 'rule-status-disabled' }}">
+
+                                    <span class="rule-status-dot"></span>
+
+                                    {{ 'مفعّل' if rule.get('isActive', True) else 'معطّل' }}
+
+                                </span>
+
+                            </div>
+
+
+                            <div class="rule-card-title">
+                                <h3>{{ rule.get('name', 'معيار دون اسم') }}</h3>
+
+                                <p>
+                                    {{ rule.get('description') or 'لا يوجد وصف إضافي لهذا المعيار.' }}
+                                </p>
+                            </div>
+
+
+                            <div class="rule-card-details">
+
+                                <div class="rule-detail">
+                                    <span>نوع المستند</span>
+                                    <strong>
+                                        {% if rule.get('documentType') == 'final_report' %}
+                                            التقرير النهائي
+                                        {% elif rule.get('documentType') == 'proposal' %}
+                                            مقترح المشروع
+                                        {% else %}
+                                            غير محدد
+                                        {% endif %}
+                                    </strong>
+                                </div>
+
+                                <div class="rule-detail">
+                                    <span>التصنيف</span>
+                                    <strong>
+                                        {% if rule.get('category') == 'page' %}
+                                            إعدادات الصفحة
+                                        {% elif rule.get('category') == 'text' %}
+                                            تنسيق النص
+                                        {% elif rule.get('category') == 'headings' %}
+                                            العناوين
+                                        {% elif rule.get('category') == 'paragraphs' %}
+                                            الفقرات
+                                        {% elif rule.get('category') == 'content' %}
+                                            الأقسام المطلوبة
+                                        {% elif rule.get('category') == 'references' %}
+                                            المراجع
+                                        {% elif rule.get('category') == 'tables_figures' %}
+                                            الجداول والأشكال
+                                        {% else %}
+                                            أخرى
+                                        {% endif %}
+                                    </strong>
+                                </div>
+
+                                <div class="rule-detail">
+                                    <span>نوع الفحص</span>
+                                    <strong>{{ rule.get('checkType', 'غير محدد') }}</strong>
+                                </div>
+
+                                <div class="rule-detail rule-detail-value">
+                                    <span>القيمة المطلوبة</span>
+                                    <strong>{{ rule.get('expectedValue', 'غير محددة') }}</strong>
+                                </div>
+
+                                <div class="rule-detail">
+                                    <span>صفحة الدليل</span>
+                                    <strong>{{ rule.get('sourcePage', 'غير محددة') }}</strong>
+                                </div>
+
+                                <div class="rule-detail">
+                                    <span>إمكانية التدقيق</span>
+                                    <strong>
+                                        {{ 'آلي' if rule.get('automationStatus') == 'automatic'
+                                           else 'آلي جزئيًا' if rule.get('automationStatus') == 'partial'
+                                           else 'غير محدد' }}
+                                    </strong>
+                                </div>
+
+                            </div>
+
+
+                            <div class="rule-card-tags">
+
+                                <span class="rule-tag">
+                                    <span class="material-symbols-outlined">category</span>
+                                    {% if rule.get('documentType') == 'final_report' %}
+                                        تقرير نهائي
+                                    {% elif rule.get('documentType') == 'proposal' %}
+                                        مقترح مشروع
+                                    {% else %}
+                                        مستند
+                                    {% endif %}
+                                </span>
+
+                                <span class="rule-tag
+                                    {{ 'rule-tag-error' if rule.get('severity') == 'error' else 'rule-tag-warning' }}">
+
+                                    <span class="material-symbols-outlined">
+                                        {{ 'error' if rule.get('severity') == 'error' else 'warning' }}
+                                    </span>
+
+                                    {{ 'خطأ' if rule.get('severity') == 'error' else 'تنبيه' }}
+
+                                </span>
+
+                            </div>
+
+
+                            <div class="rule-card-actions">
+
+                                <form method="POST"
+                                      action="{{ url_for('toggle_rule', rule_id=rule.id) }}">
+
+                                    <button type="submit"
+                                            class="rule-action-toggle">
+
+                                        <span class="material-symbols-outlined">
+                                            {{ 'toggle_off' if rule.get('isActive', True) else 'toggle_on' }}
+                                        </span>
+
+                                        {{ 'تعطيل' if rule.get('isActive', True) else 'تفعيل' }}
+
+                                    </button>
+
+                                </form>
+
+
+                                <a href="{{ url_for('edit_rule', rule_id=rule.id) }}"
+                                   class="rule-action-edit">
+
+                                    <span class="material-symbols-outlined">edit</span>
+                                    تعديل
+
+                                </a>
+
+
+                                <form method="POST"
+                                      action="{{ url_for('delete_rule', rule_id=rule.id) }}"
+                                      onsubmit="return confirm('هل أنتِ متأكدة من حذف هذا المعيار؟');">
+
+                                    <button type="submit" class="rule-action-delete">
+                                        <span class="material-symbols-outlined">delete</span>
+                                        حذف
+                                    </button>
+
+                                </form>
+
+                            </div>
+
+                        </article>
+
+                    {% endfor %}
+
+                {% else %}
+
+                    <div class="rules-empty-state">
+
+                        <div class="rules-empty-icon">
+                            <span class="material-symbols-outlined">rule_folder</span>
+                        </div>
+
+                        <h3>لا توجد معايير حتى الآن</h3>
+
+                        <p>
+                            ابدئي بإضافة أول معيار ليكون جزءًا من عملية تدقيق مشاريع التخرج.
+                        </p>
+
+                        <a href="#add-rule" class="rules-empty-button">
+                            <span class="material-symbols-outlined">add</span>
+                            إضافة أول معيار
+                        </a>
+
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- التذييل -->
+   <footer class="site-footer">
+
+        <div class="container footer-main">
+
+            <div class="brand footer-brand">
+
+                <span class="brand-mark">
+                    <span class="material-symbols-outlined">fact_check</span>
+                </span>
+
+                <span class="brand-copy">
+                    <strong>مدقق مشاريع التخرج</strong>
+                    <small>كلية تقنية المعلومات - جامعة مصراتة</small>
+                </span>
+
+            </div>
+
+
+            <div class="footer-links">
+                <a href="#home">الرئيسية</a>
+                <a href="#about">عن المنصة</a>
+                <a href="#services">الخدمات</a>
+                <a href="#steps">طريقة الاستخدام</a>
+            </div>
+
+
+            <div class="footer-actions">
+
+                <a href="{{ url_for('login') }}">
+                    تسجيل الدخول
+                </a>
+
+                <a href="{{ url_for('register') }}">
+                    إنشاء حساب
+                </a>
+
+            </div>
+
+        </div>
+
+
+        <div class="container footer-bottom">
+
+            <span>
+                منصة مساندة لتدقيق ملفات مشاريع التخرج.
+            </span>
+
+            <span>
+                © {{ current_year|default('2026') }} جميع الحقوق محفوظة.
+            </span>
+
+        </div>
+
+    </footer>
+
+</body>
+</html>

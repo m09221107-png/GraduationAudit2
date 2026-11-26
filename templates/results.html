@@ -1,0 +1,981 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>تقرير نتائج التدقيق</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Tajawal:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet"
+      href="{{ url_for('static', filename='css/chatbot.css') }}">
+    <script src="{{ url_for('static', filename='js/main.js') }}" defer></script>
+</head>
+
+
+<body class="results-page-body">
+
+    <!-- الشريط العلوي: نفس شريط صفحة رفع الملف -->
+
+    <header class="site-header">
+    <div class="container header-inner">
+
+        <!-- زر الرجوع -->
+        <button type="button"
+                class="guide-header-back"
+                onclick="goBack()"
+                aria-label="رجوع"
+                title="رجوع">
+            <span class="material-symbols-outlined">arrow_forward</span>
+        </button>
+
+        <!-- الشعار -->
+        <a class="brand" href="{{ url_for('home') }}" aria-label="العودة إلى الرئيسية">
+            <span class="brand-mark">
+                <span class="material-symbols-outlined">fact_check</span>
+            </span>
+
+            <span class="brand-copy">
+                <strong>مدقق مشاريع التخرج</strong>
+                <small>كلية تقنية المعلومات | جامعة مصراتة</small>
+            </span>
+        </a>
+
+        <!-- روابط التنقل -->
+        <nav class="main-nav" aria-label="القائمة الرئيسية">
+
+            <a href="{{ url_for('home') }}#home">الرئيسية</a>
+
+            
+
+            <a class="active" href="{{ url_for('dashboard') }}">لوحة التحكم</a>
+            <a href="{{ url_for('profile') }}">الملف الشخصي</a>
+
+            <a href="{{ url_for('home') }}#about">عن المنصة</a>
+
+            <a href="{{ url_for('home') }}#services">الخدمات</a>
+
+            <a href="{{ url_for('home') }}#steps">طريقة الاستخدام</a>
+
+        </nav>
+
+        <!-- أزرار الشريط العلوي -->
+        <div class="header-actions">
+
+            <!-- الإشعارات -->
+            {% if session.get('role') == 'student' %}
+            <a href="{{ url_for('student_notifications') }}"
+               class="notification-bell"
+               title="الإشعارات"
+               aria-label="الإشعارات">
+
+                <span class="material-symbols-outlined">notifications</span>
+
+                {% if unread_notifications_count > 0 %}
+                    <span class="notification-badge">
+                        {{ unread_notifications_count }}
+                    </span>
+                {% endif %}
+
+            </a>
+            {% endif %}
+
+            <!-- تسجيل الخروج -->
+            <form action="{{ url_for('logout') }}" method="POST">
+                <button type="submit" class="button button-outline button-small">
+                    <span class="material-symbols-outlined">logout</span>
+                    تسجيل الخروج
+                </button>
+            </form>
+
+            <!-- إنشاء حساب -->
+            <a class="button button-primary button-small"
+               href="{{ url_for('register') }}">
+                إنشاء حساب
+            </a>
+
+        </div>
+
+    </div>
+</header>
+
+
+    <main class="container results-page">
+
+        {% if audit %}
+
+        {% set ns = namespace(errors=0, warnings=0) %}
+
+        {% for item in results %}
+            {% if item.get('status') == 'error' %}
+                {% set ns.errors = ns.errors + 1 %}
+            {% elif item.get('status') in ['warning', 'review'] %}
+                {% set ns.warnings = ns.warnings + 1 %}
+            {% endif %}
+        {% endfor %}
+
+
+        <!-- مقدمة التقرير -->
+
+        <section class="results-hero">
+
+            <div class="results-hero-content">
+
+                <span class="results-eyebrow">
+                    <span class="results-eyebrow-dot"></span>
+                    تقرير الفحص والتحليل
+                </span>
+
+                <h1>نتائج تدقيق مشروع التخرج</h1>
+
+                <p>
+                    اكتملت عملية فحص الملف. يمكنكِ الاطلاع على ملخص النتائج،
+                    ومراجعة تفاصيل الملاحظات، ومعرفة مدى مطابقة الملف
+                    لمعايير التنسيق المتاحة.
+                </p>
+
+                <div class="results-completed">
+                    <span class="material-symbols-outlined">check_circle</span>
+                    اكتملت عملية التدقيق
+                </div>
+
+            </div>
+
+            <div class="results-hero-art" aria-hidden="true">
+
+                <div class="results-art-ring results-ring-one"></div>
+                <div class="results-art-ring results-ring-two"></div>
+
+                <div class="results-art-icon">
+                    <span class="material-symbols-outlined">fact_check</span>
+                </div>
+
+                <span class="results-art-dot dot-one"></span>
+                <span class="results-art-dot dot-two"></span>
+                <span class="results-art-dot dot-three"></span>
+
+            </div>
+
+            <div class="results-hero-bottom">
+                <span>كلية تقنية المعلومات</span>
+                <span class="hero-bottom-line"></span>
+                <span>جامعة مصراتة</span>
+            </div>
+
+        </section>
+
+
+        <!-- ملخص النتائج -->
+
+        <section class="results-overview">
+
+            <div class="overview-heading">
+                <div>
+                    <span class="results-section-kicker">نظرة عامة</span>
+                    <h2>ملخص نتائج الفحص</h2>
+                    <p>ملخص سريع لأبرز الملاحظات التي سجلها النظام.</p>
+                </div>
+
+                <span class="overview-heading-icon material-symbols-outlined">
+                    monitoring
+                </span>
+            </div>
+
+
+            <div class="summary-grid">
+
+                <div class="summary-card summary-error">
+
+                    <div class="summary-card-top">
+                        <span class="summary-card-icon material-symbols-outlined">
+                            error
+                        </span>
+
+                        <span class="summary-card-caption">
+                            أخطاء
+                        </span>
+                    </div>
+
+                    <p class="summary-number number-error">
+                        {{ ns.errors }}
+                    </p>
+
+                    <span class="summary-card-description">
+                        أخطاء مسجلة في نتائج الفحص
+                    </span>
+
+                </div>
+
+
+                <div class="summary-card summary-warning">
+
+                    <div class="summary-card-top">
+                        <span class="summary-card-icon material-symbols-outlined">
+                            warning
+                        </span>
+
+                        <span class="summary-card-caption">
+                            ملاحظات وتحذيرات
+                        </span>
+                    </div>
+
+                    <p class="summary-number number-warning">
+                        {{ ns.warnings }}
+                    </p>
+
+                    <span class="summary-card-description">
+                        نقاط تحتاج إلى مراجعة
+                    </span>
+
+                </div>
+
+
+                <div class="summary-card summary-total">
+
+                    <div class="summary-card-top">
+                        <span class="summary-card-icon material-symbols-outlined">
+                            fact_check
+                        </span>
+
+                        <span class="summary-card-caption">
+                            إجمالي النتائج
+                        </span>
+                    </div>
+
+                    <p class="summary-number number-total">
+                        {{ results|length }}
+                    </p>
+
+                    <span class="summary-card-description">
+                        مجموع النتائج المسجلة
+                    </span>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- نسبة المطابقة -->
+
+        {% if compliance and compliance.percentage is not none %}
+
+        <section class="compliance-card">
+
+            <div class="compliance-main">
+
+                <div class="compliance-intro">
+
+                    <span class="results-section-kicker">
+                        مؤشر الالتزام
+                    </span>
+
+                    <h2>نسبة المطابقة لمعايير التنسيق</h2>
+
+                    <p>
+                        توضح النسبة مدى توافق الملف مع معايير التنسيق
+                        التي تمكن النظام من فحصها آليًا.
+                    </p>
+
+                </div>
+
+
+                <div class="compliance-score">
+
+                    <div class="compliance-score-inner">
+
+                        <span class="compliance-percentage">
+                            {{ compliance.percentage }}%
+                        </span>
+
+                        <span class="compliance-score-label">
+                            نسبة المطابقة
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <div class="compliance-progress-area">
+
+                <div class="compliance-progress-heading">
+                    <span>مستوى المطابقة</span>
+                    <strong>{{ compliance.percentage }}%</strong>
+                </div>
+
+                <div class="compliance-bar">
+                    <div class="compliance-fill"
+                         data-percentage="{{ compliance.percentage }}">
+                    </div>
+                </div>
+
+            </div>
+
+
+            <div class="compliance-details">
+
+                <div class="compliance-item">
+                    <span class="compliance-item-icon matched-icon material-symbols-outlined">
+                        check_circle
+                    </span>
+
+                    <span class="compliance-item-label">
+                        المعايير المطابقة
+                    </span>
+
+                    <strong>{{ compliance.matched }}</strong>
+                </div>
+
+
+                <div class="compliance-item">
+                    <span class="compliance-item-icon unmatched-icon material-symbols-outlined">
+                        cancel
+                    </span>
+
+                    <span class="compliance-item-label">
+                        المعايير غير المطابقة
+                    </span>
+
+                    <strong>{{ compliance.not_matched }}</strong>
+                </div>
+
+
+                <div class="compliance-item">
+                    <span class="compliance-item-icon uncheckable-icon material-symbols-outlined">
+                        help
+                    </span>
+
+                    <span class="compliance-item-label">
+                        تعذّر فحصها
+                    </span>
+
+                    <strong>{{ compliance.uncheckable }}</strong>
+                </div>
+
+
+                <div class="compliance-item">
+                    <span class="compliance-item-icon checked-icon material-symbols-outlined">
+                        task_alt
+                    </span>
+
+                    <span class="compliance-item-label">
+                        المعايير المحتسبة في النسبة
+                    </span>
+
+                    <strong>{{ compliance.checked_total }}</strong>
+                </div>
+
+
+                <div class="compliance-item">
+                    <span class="compliance-item-icon total-icon material-symbols-outlined">
+                        rule
+                    </span>
+
+                    <span class="compliance-item-label">
+                        إجمالي القواعد
+                    </span>
+
+                    <strong>{{ compliance.total }}</strong>
+                </div>
+
+            </div>
+
+
+            <p class="compliance-note">
+                تُحسب هذه النسبة بناءً على معايير التنسيق التي أمكن فحصها آليًا فقط.
+                ولا تشمل التدقيق الإملائي أو تحليل المحتوى الأكاديمي.
+            </p>
+
+        </section>
+
+        {% else %}
+
+        <section class="compliance-card">
+
+            <div class="compliance-empty">
+
+                <span class="material-symbols-outlined">analytics</span>
+
+                <h2>نسبة المطابقة لمعايير التنسيق</h2>
+
+                <p>
+                    لا تتوفر بيانات كافية لحساب نسبة المطابقة.
+                </p>
+
+            </div>
+
+        </section>
+
+        {% endif %}
+
+
+        <!-- معلومات الملف -->
+
+        <section class="report-section">
+
+            <div class="report-section-heading">
+
+                <div class="report-section-icon">
+                    <span class="material-symbols-outlined">description</span>
+                </div>
+
+                <div>
+                    <span class="results-section-kicker">بيانات المستند</span>
+                    <h2 class="section-title">معلومات الملف</h2>
+                </div>
+
+            </div>
+
+
+            <div class="file-info-grid">
+
+                <div class="info-item">
+                    <span>اسم الملف</span>
+                    <strong>{{ filename }}</strong>
+                </div>
+
+                <div class="info-item">
+                    <span>عدد فقرات المستند</span>
+                    <strong>{{ paragraph_count }}</strong>
+                </div>
+
+                <div class="info-item">
+                    <span>إجمالي نتائج الفحص</span>
+                    <strong>{{ results|length }}</strong>
+                </div>
+
+                <div class="info-item">
+                    <span>حالة التدقيق</span>
+                    <strong class="file-status-completed">
+                        <span class="material-symbols-outlined">check_circle</span>
+                        اكتملت العملية
+                    </strong>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- تفاصيل نتائج الفحص -->
+
+        <section class="report-section">
+
+            <div class="report-section-heading">
+
+                <div class="report-section-icon">
+                    <span class="material-symbols-outlined">manage_search</span>
+                </div>
+
+                <div>
+                    <span class="results-section-kicker">تفاصيل الفحص</span>
+                    <h2 class="section-title">نتائج التدقيق والملاحظات</h2>
+                </div>
+
+            </div>
+
+
+            {% if results %}
+
+                <div class="findings-list">
+
+                {% for item in results %}
+
+                    {% set status = item.get('status') %}
+
+                    <article class="finding-card
+                        {% if status == 'error' %}error
+                        {% elif status in ['warning', 'review'] %}warning
+                        {% else %}other{% endif %}">
+
+
+                        <div class="finding-top">
+
+                            <div class="finding-title-wrap">
+
+                                <span class="finding-number">
+                                    {{ loop.index }}
+                                </span>
+
+                                <h3 class="finding-title">
+
+                                    {% if item.get('check') == 'spelling' %}
+                                        تدقيق إملائي
+                                    {% else %}
+                                        {{ item.get('ruleName') or item.get('checkType') or 'ملاحظة تدقيق' }}
+                                    {% endif %}
+
+                                </h3>
+
+                            </div>
+
+
+                            {% if status == 'error' %}
+
+                                <span class="status-label status-error">
+                                    <span class="material-symbols-outlined">error</span>
+                                    خطأ
+                                </span>
+
+                            {% elif status in ['warning', 'review'] %}
+
+                                <span class="status-label status-warning">
+                                    <span class="material-symbols-outlined">warning</span>
+                                    يحتاج إلى مراجعة
+                                </span>
+
+                            {% else %}
+
+                                <span class="status-label status-other">
+                                    <span class="material-symbols-outlined">info</span>
+                                    ملاحظة
+                                </span>
+
+                            {% endif %}
+
+                        </div>
+
+
+                        {% if item.get('check') == 'spelling' %}
+
+                            <div class="finding-detail-block">
+
+                                <p class="finding-detail">
+                                    <strong>الكلمة التي تحتاج إلى مراجعة:</strong>
+                                    {{ item.get('word', 'غير محددة') }}
+                                </p>
+
+                                <p class="finding-detail">
+                                    <strong>التوضيح:</strong>
+                                    {{ item.get('message', 'تحتاج إلى مراجعة إملائية') }}
+                                </p>
+
+                            </div>
+
+                        {% else %}
+
+                            {% if item.get('message') %}
+
+                                <p class="finding-detail">
+                                    {{ item.get('message') }}
+                                </p>
+
+                            {% endif %}
+
+                        {% endif %}
+
+
+                        {% if item.get('paragraphText') %}
+
+                            <div class="finding-text-wrap">
+
+                                <span class="finding-text-label">
+                                    <span class="material-symbols-outlined">format_quote</span>
+                                    النص المرتبط بالملاحظة
+                                </span>
+
+                                <div class="finding-text">
+                                    {{ item.get('paragraphText') }}
+                                </div>
+
+                            </div>
+
+                        {% endif %}
+
+
+                        <div class="finding-values">
+
+                            {% if item.get('expectedValue') is not none %}
+
+                                <div class="finding-value-item">
+
+                                    <span>القيمة المطلوبة</span>
+
+                                    <strong>{{ item.get('expectedValue') }}</strong>
+
+                                </div>
+
+                            {% endif %}
+
+
+                            {% if item.get('actualValue') is not none %}
+
+                                <div class="finding-value-item">
+
+                                    <span>القيمة الفعلية</span>
+
+                                    <strong>{{ item.get('actualValue') }}</strong>
+
+                                </div>
+
+                            {% endif %}
+
+                        </div>
+
+
+                        {% if item.get('replacements') %}
+
+                            <div class="finding-suggestion">
+
+                                <strong>الاقتراحات</strong>
+
+                                <p>
+                                    {{ item.get('replacements')|join('، ') }}
+                                </p>
+
+                            </div>
+
+                        {% endif %}
+
+
+                        {% if item.get('suggestion') %}
+
+                            <div class="finding-suggestion">
+
+                                <strong>التوصية</strong>
+
+                                <p>{{ item.get('suggestion') }}</p>
+
+                            </div>
+
+                        {% endif %}
+
+
+                        <div class="location-info">
+
+                            {% if item.get('filePage') %}
+
+                                <span>
+                                    <span class="material-symbols-outlined">description</span>
+                                    رقم الصفحة: {{ item.get('filePage') }}
+                                </span>
+
+                            {% endif %}
+
+
+                            {% if item.get('paragraph') %}
+
+                                <span>
+                                    <span class="material-symbols-outlined">format_list_numbered</span>
+                                    رقم الفقرة: {{ item.get('paragraph') }}
+                                </span>
+
+                            {% endif %}
+
+                        </div>
+
+                    </article>
+
+                {% endfor %}
+
+                </div>
+
+            {% else %}
+
+                <div class="empty-results">
+
+                    <span class="material-symbols-outlined">task_alt</span>
+
+                    <h3>لا توجد ملاحظات مسجلة</h3>
+
+                    <p>
+                        لم يتم العثور على ملاحظات في الفحوصات المنفذة.
+                    </p>
+
+                </div>
+
+            {% endif %}
+
+        </section>
+
+
+        <!-- تحليل المحتوى الأكاديمي -->
+
+        <section class="report-section ai-report-section">
+
+            <div class="report-section-heading">
+
+                <div class="report-section-icon ai-section-icon">
+                    <span class="material-symbols-outlined">auto_awesome</span>
+                </div>
+
+                <div>
+                    <span class="results-section-kicker">التحليل الذكي</span>
+                    <h2 class="section-title">
+                        تحليل المحتوى الأكاديمي
+                    </h2>
+                </div>
+
+            </div>
+
+
+            {% if content_analysis_error %}
+
+                <div class="ai-message ai-error">
+
+                    <span class="material-symbols-outlined">cloud_off</span>
+
+                    <div>
+                        <strong>تعذر إجراء تحليل المحتوى</strong>
+
+                        <p>
+                            {{ content_analysis_error }}
+                        </p>
+                    </div>
+
+                </div>
+
+
+            {% elif content_analysis %}
+
+                {% if content_analysis is string %}
+
+                    <div class="ai-card">
+                        <div class="ai-result-text">{{ content_analysis }}</div>
+                    </div>
+
+                {% else %}
+
+                    {% if content_analysis.get('summary') %}
+
+                        <div class="ai-card ai-summary-card">
+
+                            <div class="ai-card-heading">
+                                <span class="material-symbols-outlined">summarize</span>
+                                <h3>ملخص التحليل</h3>
+                            </div>
+
+                            <p>{{ content_analysis.get('summary') }}</p>
+
+                        </div>
+
+                    {% endif %}
+
+
+                    {% if content_analysis.get('issues') %}
+
+                        <div class="ai-issues-heading">
+                            <span class="material-symbols-outlined">fact_check</span>
+                            <h3>ملاحظات التحليل</h3>
+                        </div>
+
+
+                        <div class="ai-issues-list">
+
+                            {% for issue in content_analysis.get('issues') %}
+
+                                <div class="ai-card ai-issue-card">
+
+                                    <span class="ai-issue-marker"></span>
+
+                                    <p>{{ issue }}</p>
+
+                                </div>
+
+                            {% endfor %}
+
+                        </div>
+
+                    {% endif %}
+
+
+                    {% if not content_analysis.get('summary') and not content_analysis.get('issues') %}
+
+                        <div class="ai-card">
+                            <div class="ai-result-text">{{ content_analysis }}</div>
+                        </div>
+
+                    {% endif %}
+
+                {% endif %}
+
+
+            {% else %}
+
+                <div class="empty-results">
+
+                    <span class="material-symbols-outlined">psychology</span>
+
+                    <h3>لا تتوفر نتيجة للتحليل</h3>
+
+                    <p>
+                        لا تتوفر نتيجة لتحليل المحتوى الأكاديمي لهذا الملف.
+                    </p>
+
+                </div>
+
+            {% endif %}
+
+        </section>
+
+
+        {% else %}
+
+            <section class="report-section">
+
+                <div class="empty-results">
+
+                    <span class="material-symbols-outlined">folder_off</span>
+
+                    <h3>لا توجد نتيجة تدقيق لعرضها</h3>
+
+                    <p>
+                        يرجى رفع ملف Word أولاً.
+                    </p>
+
+                </div>
+
+            </section>
+
+        {% endif %}
+
+
+        <!-- أزرار التقرير -->
+
+        <div class="report-actions">
+
+            <button type="button"
+                    class="report-action-button print-action"
+                    onclick="window.print()">
+
+                <span class="material-symbols-outlined">print</span>
+                طباعة التقرير أو حفظه PDF
+
+            </button>
+
+
+            <a href="{{ url_for('upload') }}"
+               class="report-action-button upload-again-action">
+
+                <span class="material-symbols-outlined">upload_file</span>
+                رفع ملف آخر
+
+            </a>
+
+
+            <a href="{{ url_for('dashboard') }}"
+               class="report-action-button dashboard-action">
+
+                <span class="material-symbols-outlined">dashboard</span>
+                العودة إلى لوحة التحكم
+
+            </a>
+
+        </div>
+
+
+        <!-- ملاحظة التقرير -->
+
+        <div class="report-note">
+
+            <span class="material-symbols-outlined">info</span>
+
+            <p>
+                <strong>تنبيه:</strong>
+                يعرض هذا التقرير نتائج الفحوصات التي نُفذت بالفعل.
+                عدم ظهور ملاحظة لا يثبت مطابقة الملف لجميع متطلبات الدليل،
+                خاصة المعايير التي لم تتم برمجتها أو التي لا يمكن التحقق منها آليًا.
+                كما أن تحليل الذكاء الاصطناعي يقدم ملاحظات مساعدة،
+                ولا يُعد إثباتًا لصحة المعلومات العلمية الواردة في المشروع.
+            </p>
+
+        </div>
+
+    </main>
+
+
+    <!-- التذييل -->
+
+    <footer class="site-footer">
+
+        <div class="container footer-main">
+
+            <div class="brand footer-brand">
+
+                <span class="brand-mark">
+                    <span class="material-symbols-outlined">fact_check</span>
+                </span>
+
+                <span class="brand-copy">
+                    <strong>مدقق مشاريع التخرج</strong>
+                    <small>كلية تقنية المعلومات - جامعة مصراتة</small>
+                </span>
+
+            </div>
+
+
+            <div class="footer-links">
+                <a href="#home">الرئيسية</a>
+                <a href="#about">عن المنصة</a>
+                <a href="#services">الخدمات</a>
+                <a href="#steps">طريقة الاستخدام</a>
+            </div>
+
+
+            <div class="footer-actions">
+
+                <a href="{{ url_for('login') }}">
+                    تسجيل الدخول
+                </a>
+
+                <a href="{{ url_for('register') }}">
+                    إنشاء حساب
+                </a>
+
+            </div>
+
+        </div>
+
+
+        <div class="container footer-bottom">
+
+            <span>
+                منصة مساندة لتدقيق ملفات مشاريع التخرج.
+            </span>
+
+            <span>
+                © {{ current_year|default('2026') }} جميع الحقوق محفوظة.
+            </span>
+
+        </div>
+
+    </footer>
+
+
+    <!-- تحريك شريط نسبة المطابقة -->
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+            document.querySelectorAll(".compliance-fill").forEach(function (bar) {
+
+                const percentage = Number(bar.dataset.percentage);
+
+                if (Number.isFinite(percentage)) {
+
+                    bar.style.width =
+                        Math.max(0, Math.min(100, percentage)) + "%";
+
+                }
+
+            });
+
+        });
+    </script>
+{% include 'chatbot_widget.html' %}
+
+<script src="{{ url_for('static', filename='js/chatbot.js') }}" defer></script>
+</body>
+</html>

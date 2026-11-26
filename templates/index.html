@@ -1,0 +1,646 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="description" content="منصة لتدقيق ملفات مشاريع التخرج وفق دليل كلية تقنية المعلومات بجامعة مصراتة.">
+
+    <title>مدقق مشاريع التخرج | كلية تقنية المعلومات</title>
+
+    <!-- الخطوط والأيقونات -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap"
+        rel="stylesheet"
+    >
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined"
+        rel="stylesheet"
+    >
+
+    <!-- ملف التنسيق الرئيسي -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    
+    <script src="{{ url_for('static', filename='js/main.js') }}" defer></script>
+    <link rel="stylesheet"
+      href="{{ url_for('static', filename='css/chatbot.css') }}">
+
+<script src="{{ url_for('static', filename='js/chatbot.js') }}" defer></script>
+</head>
+
+<body>
+
+    <!-- =========================
+         الشريط العلوي
+    ========================== -->
+    
+
+<header class="site-header">
+    <div class="container header-inner">
+
+        <!-- زر الرجوع -->
+        <button type="button"
+                class="guide-header-back"
+                onclick="goBack()"
+                aria-label="رجوع"
+                title="رجوع">
+            <span class="material-symbols-outlined">arrow_forward</span>
+        </button>
+
+        <!-- الشعار -->
+        <a class="brand" href="/" aria-label="العودة إلى الرئيسية">
+            <span class="brand-mark">
+                <span class="material-symbols-outlined">fact_check</span>
+            </span>
+
+            <span class="brand-copy">
+                <strong>مدقق مشاريع التخرج</strong>
+                <small>كلية تقنية المعلومات | جامعة مصراتة</small>
+            </span>
+        </a>
+
+        <!-- روابط التنقل -->
+        <nav class="main-nav" aria-label="القائمة الرئيسية">
+
+            <a class="active" href="#home">الرئيسية</a>
+
+            {% if session.get('role') == 'admin' %}
+
+                <!-- روابط المسؤول -->
+                <a href="{{ url_for('admin_dashboard') }}">
+                    لوحة المسؤول
+                </a>
+
+                <a href="{{ url_for('profile') }}">
+                    الملف الشخصي
+                </a>
+
+            {% elif session.get('role') == 'student' %}
+
+                <!-- روابط الطالب -->
+                <a href="{{ url_for('dashboard') }}">
+                    لوحة التحكم
+                </a>
+
+                <a href="{{ url_for('profile') }}">
+                    الملف الشخصي
+                </a>
+
+            {% endif %}
+
+            <!-- روابط عامة للجميع -->
+            <a href="#about">عن المنصة</a>
+            <a href="#services">الخدمات</a>
+            <a href="#steps">طريقة الاستخدام</a>
+
+        </nav>
+
+        <!-- الإشعارات -->
+        {% if session.get('role') == 'student' %}
+<a href="{{ url_for('student_notifications') }}"
+   class="notification-bell"
+   title="الإشعارات"
+   aria-label="الإشعارات">
+
+    <span class="material-symbols-outlined">notifications</span>
+
+    {% if unread_notifications_count > 0 %}
+        <span class="notification-badge">
+            {{ unread_notifications_count }}
+        </span>
+    {% endif %}
+
+</a>
+{% endif %}
+
+        <!-- أزرار الحساب -->
+        <div class="header-actions">
+
+            {% if session.get('uid') %}
+
+                <!-- تسجيل الخروج للمسؤول والطالب -->
+                <form action="{{ url_for('logout') }}"
+                      method="POST"
+                      style="margin: 0;">
+
+                    <button type="submit"
+                            class="button button-outline button-small">
+                        تسجيل الخروج
+                    </button>
+
+                </form>
+
+                <!-- إنشاء حساب يبقى ظاهرًا للمستخدم المسجل -->
+                <a class="button button-primary button-small"
+                   href="{{ url_for('register') }}">
+                    إنشاء حساب
+                </a>
+
+            {% else %}
+
+                <!-- أزرار الزائر -->
+                <a class="button button-outline button-small"
+                   href="{{ url_for('login') }}">
+                    تسجيل الدخول
+                </a>
+
+                <a class="button button-primary button-small"
+                   href="{{ url_for('register') }}">
+                    إنشاء حساب
+                </a>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+</header>
+
+
+
+
+    <main>
+
+        <!-- =========================
+             القسم الرئيسي
+        ========================== -->
+        <section class="hero" id="home">
+
+            <div class="hero-grid" aria-hidden="true"></div>
+
+            <div class="container hero-content">
+
+                <div class="eyebrow">
+                    <span class="eyebrow-dot"></span>
+                    منصة مساندة لطلبة كلية تقنية المعلومات
+                </div>
+
+                <h1>
+                    تدقيق شامل لمشاريع التخرج
+                    <br>
+                    <span>وفق دليل الكلية ومعاييرها</span>
+                </h1>
+
+                <p class="hero-description">
+                    افحصي ملف مشروعك واكتشفي ملاحظات التنسيق واللغة والمحتوى الأكاديمي
+                    قبل تسليمه، من خلال منصة تجمع التدقيق الآلي والتحليل الذكي
+                    في مكان واحد.
+                </p>
+
+                <div class="hero-actions">
+
+                    <a
+                        class="button button-primary button-large"
+                        href="{{ url_for('register') }}"
+                    >
+                        <span class="material-symbols-outlined">person_add</span>
+                        ابدئي الآن
+                    </a>
+
+                    <a
+                        class="button button-light button-large"
+                        href="#services"
+                    >
+                        اكتشفي خدمات المنصة
+                        <span class="material-symbols-outlined">arrow_back</span>
+                    </a>
+
+                </div>
+
+
+                <!-- معاينة عملية التدقيق -->
+                <div class="upload-preview" aria-label="ملخص طريقة التدقيق">
+
+                    <div class="upload-panel">
+
+                        <div class="upload-icon">
+                            <span class="material-symbols-outlined">description</span>
+                        </div>
+
+                        <h2>ارفعي ملف مشروع التخرج</h2>
+
+                        <p>
+                            يدعم الموقع حاليًا ملفات Word بصيغة DOCX.
+                        </p>
+
+                        <a
+                            class="text-link"
+                            href="{{ url_for('login') }}"
+                        >
+                            سجّلي الدخول للبدء
+                            <span class="material-symbols-outlined">arrow_left_alt</span>
+                        </a>
+
+                    </div>
+
+
+                    <div class="criteria-panel">
+
+                        <h3>
+                            <span class="material-symbols-outlined">verified</span>
+                            ماذا يفحص الموقع؟
+                        </h3>
+
+                        <ul>
+                            <li>
+                                <span class="material-symbols-outlined">check_circle</span>
+                                تنسيق الصفحات والخطوط
+                            </li>
+
+                            <li>
+                                <span class="material-symbols-outlined">check_circle</span>
+                                الهوامش وتباعد الأسطر
+                            </li>
+
+                            <li>
+                                <span class="material-symbols-outlined">check_circle</span>
+                                اللغة والأخطاء الكتابية
+                            </li>
+
+                            <li>
+                                <span class="material-symbols-outlined">check_circle</span>
+                                تحليل المحتوى الأكاديمي
+                            </li>
+                        </ul>
+
+                        <small>
+                            تعتمد الفحوصات على المعايير النشطة التي يديرها مسؤول الموقع.
+                        </small>
+
+                    </div>
+
+
+                    <div class="preview-footer">
+
+                        <div>
+                            <span class="material-symbols-outlined">description</span>
+                            <strong>ملف واحد</strong>
+                            <small>لعملية التدقيق</small>
+                        </div>
+
+                        <div>
+                            <span class="material-symbols-outlined">manage_search</span>
+                            <strong>فحوصات متعددة</strong>
+                            <small>للتنسيق والمحتوى</small>
+                        </div>
+
+                        <div>
+                            <span class="material-symbols-outlined">summarize</span>
+                            <strong>تقرير واضح</strong>
+                            <small>بالملاحظات والنتائج</small>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+        </section>
+
+
+        <!-- =========================
+             قسم عن المنصة
+        ========================== -->
+        <section class="section about-section" id="about">
+
+            <div class="container about-layout">
+
+                <div class="section-intro">
+
+                    <span class="section-kicker">عن المنصة</span>
+
+                    <h2>
+                        مراجعة منظمة تساعدك على تحسين مشروع التخرج
+                    </h2>
+
+                    <p>
+                        قد يصعب على الطالب مراجعة جميع متطلبات دليل الكلية يدويًا،
+                        خصوصًا مع تعدد تفاصيل التنسيق والمحتوى.
+                        لذلك توفر المنصة طريقة منظمة لفحص ملف المشروع
+                        وإظهار المواضع التي تحتاج إلى مراجعة.
+                    </p>
+
+                    <a
+                        class="text-link"
+                        href="{{ url_for('register') }}"
+                    >
+                        ابدئي باستخدام المنصة
+                        <span class="material-symbols-outlined">arrow_left_alt</span>
+                    </a>
+
+                </div>
+
+
+                <div class="about-note">
+
+                    <div class="note-icon">
+                        <span class="material-symbols-outlined">school</span>
+                    </div>
+
+                    <h3>مصممة لمشاريع تقنية المعلومات</h3>
+
+                    <p>
+                        تركز المنصة على ملفات مشاريع التخرج في مجال تقنية المعلومات،
+                        وتساعد في مراجعة الجوانب الشكلية واللغوية والأكاديمية،
+                        مع عرض الملاحظات ليتمكن الطالب من مراجعتها
+                        وإجراء التعديلات المناسبة.
+                    </p>
+
+                    <div class="tag-list">
+                        <span>التنسيق</span>
+                        <span>اللغة</span>
+                        <span>المحتوى الأكاديمي</span>
+                    </div>
+
+                </div>
+
+            </div>
+        </section>
+
+
+        <!-- =========================
+             قسم الخدمات
+        ========================== -->
+        <section class="section services-section" id="services">
+
+            <div class="container">
+
+                <div class="section-heading">
+
+                    <span class="section-kicker">خدمات التدقيق</span>
+
+                    <h2>
+                        مراجعة جوانب المشروع في منصة واحدة
+                    </h2>
+
+                    <p>
+                        تساعدك الأدوات التالية على اكتشاف الملاحظات
+                        التي قد تحتاج إلى تعديل قبل تسليم الملف.
+                    </p>
+
+                </div>
+
+
+                <div class="service-grid">
+
+                    <article class="service-card">
+
+                        <div class="service-icon">
+                            <span class="material-symbols-outlined">format_size</span>
+                        </div>
+
+                        <h3>تدقيق التنسيق</h3>
+
+                        <p>
+                            فحص خصائص المستند مثل نوع الخط وحجمه ولونه،
+                            والهوامش وحجم الورق وتباعد الأسطر وترقيم الصفحات
+                            وفق المعايير المتاحة.
+                        </p>
+
+                    </article>
+
+
+                    <article class="service-card">
+
+                        <div class="service-icon">
+                            <span class="material-symbols-outlined">spellcheck</span>
+                        </div>
+
+                        <h3>التدقيق اللغوي</h3>
+
+                        <p>
+                            مراجعة النص لاكتشاف الأخطاء الكتابية واللغوية المحتملة،
+                            مع عرض الاقتراحات التي تساعد على تحسين الصياغة.
+                        </p>
+
+                    </article>
+
+
+                    <article class="service-card">
+
+                        <div class="service-icon">
+                            <span class="material-symbols-outlined">psychology</span>
+                        </div>
+
+                        <h3>التحليل الأكاديمي الذكي</h3>
+
+                        <p>
+                            تحليل محتوى مشروع تقنية المعلومات وإبراز الملاحظات
+                            المتعلقة بالوضوح والترابط والمصطلحات والجوانب العلمية.
+                        </p>
+
+                    </article>
+
+
+                    <article class="service-card">
+
+                        <div class="service-icon">
+                            <span class="material-symbols-outlined">fact_check</span>
+                        </div>
+
+                        <h3>تقرير نتائج التدقيق</h3>
+
+                        <p>
+                            عرض ملخص لنتائج الفحص ونسبة المطابقة للمعايير المحتسبة،
+                            مع تفاصيل الأخطاء والملاحظات التي تحتاج إلى مراجعة.
+                        </p>
+
+                    </article>
+
+                </div>
+
+            </div>
+        </section>
+
+
+        <!-- =========================
+             قسم طريقة الاستخدام
+        ========================== -->
+        <section class="section steps-section" id="steps">
+
+            <div class="container">
+
+                <div class="section-heading">
+
+                    <span class="section-kicker">طريقة الاستخدام</span>
+
+                    <h2>ابدئي التدقيق في أربع خطوات</h2>
+
+                    <p>
+                        خطوات واضحة من إنشاء الحساب حتى الاطلاع على تقرير النتائج.
+                    </p>
+
+                </div>
+
+
+                <div class="steps-grid">
+
+                    <article class="step-card">
+
+                        <span class="step-number">01</span>
+
+                        <div class="step-icon">
+                            <span class="material-symbols-outlined">person_add</span>
+                        </div>
+
+                        <h3>إنشاء حساب</h3>
+
+                        <p>
+                            أنشئي حسابًا للدخول إلى خدمات الطالب.
+                        </p>
+
+                    </article>
+
+
+                    <article class="step-card">
+
+                        <span class="step-number">02</span>
+
+                        <div class="step-icon">
+                            <span class="material-symbols-outlined">upload_file</span>
+                        </div>
+
+                        <h3>رفع ملف المشروع</h3>
+
+                        <p>
+                            ارفعي ملف مشروعك بصيغة DOCX من صفحة الرفع.
+                        </p>
+
+                    </article>
+
+
+                    <article class="step-card">
+
+                        <span class="step-number">03</span>
+
+                        <div class="step-icon">
+                            <span class="material-symbols-outlined">manage_search</span>
+                        </div>
+
+                        <h3>تنفيذ التدقيق</h3>
+
+                        <p>
+                            يفحص النظام الملف وفق الفحوصات والمعايير المتاحة.
+                        </p>
+
+                    </article>
+
+
+                    <article class="step-card">
+
+                        <span class="step-number">04</span>
+
+                        <div class="step-icon">
+                            <span class="material-symbols-outlined">summarize</span>
+                        </div>
+
+                        <h3>عرض النتائج</h3>
+
+                        <p>
+                            راجعي نسبة المطابقة والأخطاء والملاحظات في التقرير.
+                        </p>
+
+                    </article>
+
+                </div>
+
+
+                <!-- شريط دليل الكلية -->
+                <div class="guideline-banner">
+
+                    <div class="guideline-icon">
+                        <span class="material-symbols-outlined">menu_book</span>
+                    </div>
+
+                    <div>
+                        <h3>معايير دليل كلية تقنية المعلومات</h3>
+
+                        <p>
+                            تُدار معايير التدقيق من خلال واجهة المسؤول،
+                            وتُستخدم القيم النشطة عند فحص الملفات.
+                        </p>
+                    </div>
+
+                    <a
+                        class="button button-primary"
+                        href="{{ url_for('register') }}"
+                    >
+                        ابدئي التدقيق
+                        <span class="material-symbols-outlined">arrow_left_alt</span>
+                    </a>
+
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+
+    <!-- =========================
+         التذييل
+    ========================== -->
+    <footer class="site-footer">
+
+        <div class="container footer-main">
+
+            <div class="brand footer-brand">
+
+                <span class="brand-mark">
+                    <span class="material-symbols-outlined">fact_check</span>
+                </span>
+
+                <span class="brand-copy">
+                    <strong>مدقق مشاريع التخرج</strong>
+                    <small>كلية تقنية المعلومات - جامعة مصراتة</small>
+                </span>
+
+            </div>
+
+
+            <div class="footer-links">
+                <a href="#home">الرئيسية</a>
+                <a href="#about">عن المنصة</a>
+                <a href="#services">الخدمات</a>
+                <a href="#steps">طريقة الاستخدام</a>
+            </div>
+
+
+            <div class="footer-actions">
+
+                <a href="{{ url_for('login') }}">
+                    تسجيل الدخول
+                </a>
+
+                <a href="{{ url_for('register') }}">
+                    إنشاء حساب
+                </a>
+
+            </div>
+
+        </div>
+
+
+        <div class="container footer-bottom">
+
+            <span>
+                منصة مساندة لتدقيق ملفات مشاريع التخرج.
+            </span>
+
+            <span>
+                © {{ current_year|default('2026') }} جميع الحقوق محفوظة.
+            </span>
+
+        </div>
+
+    </footer>
+{% if session.get('role') == 'student' %}
+    {% include 'chatbot_widget.html' %}
+{% endif %}
+</body>
+</html>

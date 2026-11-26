@@ -1,0 +1,873 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>دليل كلية تقنية المعلومات</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap"
+        rel="stylesheet"
+    >
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined"
+        rel="stylesheet"
+    >
+
+    <!-- ملف التنسيق الرئيسي -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    
+    <script src="{{ url_for('static', filename='js/main.js') }}" defer></script>
+
+
+    <script src="{{ url_for('static', filename='js/chatbot.js') }}" defer></script>
+
+    <link rel="stylesheet"
+      href="{{ url_for('static', filename='css/chatbot.css') }}">
+</head>
+
+<body class="guide-page-body">
+
+    <!-- الشريط العلوي: نفس الشريط المستخدم في بقية الصفحات -->
+    
+<header class="site-header">
+    <div class="container header-inner">
+
+        <!-- زر الرجوع -->
+        <button type="button"
+                class="guide-header-back"
+                onclick="goBack()"
+                aria-label="رجوع"
+                title="رجوع">
+            <span class="material-symbols-outlined">arrow_forward</span>
+        </button>
+
+        <!-- الشعار -->
+        <a class="brand" href="{{ url_for('home') }}" aria-label="العودة إلى الرئيسية">
+            <span class="brand-mark">
+                <span class="material-symbols-outlined">fact_check</span>
+            </span>
+
+            <span class="brand-copy">
+                <strong>مدقق مشاريع التخرج</strong>
+                <small>كلية تقنية المعلومات | جامعة مصراتة</small>
+            </span>
+        </a>
+
+        <!-- روابط التنقل -->
+        <nav class="main-nav" aria-label="القائمة الرئيسية">
+
+            <a href="{{ url_for('home') }}#home">الرئيسية</a>
+
+            
+
+            <a class="active" href="{{ url_for('dashboard') }}">لوحة التحكم</a>
+            <a href="{{ url_for('profile') }}">الملف الشخصي</a>
+
+            <a href="{{ url_for('home') }}#about">عن المنصة</a>
+
+            <a href="{{ url_for('home') }}#services">الخدمات</a>
+
+            <a href="{{ url_for('home') }}#steps">طريقة الاستخدام</a>
+
+        </nav>
+
+        <!-- أزرار الشريط العلوي -->
+        <div class="header-actions">
+
+            <!-- الإشعارات -->
+            {% if session.get('role') == 'student' %}
+            <a href="{{ url_for('student_notifications') }}"
+               class="notification-bell"
+               title="الإشعارات"
+               aria-label="الإشعارات">
+
+                <span class="material-symbols-outlined">notifications</span>
+
+                {% if unread_notifications_count > 0 %}
+                    <span class="notification-badge">
+                        {{ unread_notifications_count }}
+                    </span>
+                {% endif %}
+
+            </a>
+            {% endif %}
+
+            <!-- تسجيل الخروج -->
+            <form action="{{ url_for('logout') }}" method="POST">
+                <button type="submit" class="button button-outline button-small">
+                    <span class="material-symbols-outlined">logout</span>
+                    تسجيل الخروج
+                </button>
+            </form>
+
+            <!-- إنشاء حساب -->
+            <a class="button button-primary button-small"
+               href="{{ url_for('register') }}">
+                إنشاء حساب
+            </a>
+
+        </div>
+
+    </div>
+</header>
+
+
+
+    <main class="container guide-page">
+
+
+
+
+
+<!-- زر الرجوع أعلى الصفحة -->
+
+
+        <!-- مقدمة الصفحة -->
+        <section class="guide-hero">
+
+            <div class="guide-hero-content">
+                <span class="guide-eyebrow">
+                    <span class="material-symbols-outlined">menu_book</span>
+                    مرجع إعداد مشاريع التخرج
+                </span>
+
+                <h1>دليل كلية تقنية المعلومات</h1>
+
+                <p>
+                    مرجع إرشادي يساعدك على التعرف إلى مكونات مشروع التخرج
+                    ومتطلبات تنسيقه وتنظيمه، والرجوع إلى أهم النقاط التي ينبغي
+                    مراعاتها أثناء إعداد التقرير.
+                </p>
+
+                <div class="guide-hero-actions">
+                    <a href="#guide-sections" class="guide-primary-button">
+                        استكشاف أقسام الدليل
+                        <span class="material-symbols-outlined">arrow_downward</span>
+                    </a>
+
+                    <a href="{{ url_for('upload') }}" class="guide-secondary-button">
+                        رفع ملف المشروع
+                        <span class="material-symbols-outlined">upload_file</span>
+                    </a>
+                </div>
+            </div>
+
+            <div class="guide-hero-visual" aria-hidden="true">
+                <div class="guide-visual-circle guide-circle-one"></div>
+                <div class="guide-visual-circle guide-circle-two"></div>
+
+                <div class="guide-document">
+                    <span class="material-symbols-outlined">description</span>
+                    <div class="guide-document-lines">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </div>
+                    <div class="guide-document-check">
+                        <span class="material-symbols-outlined">verified</span>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+
+        <!-- تنبيه -->
+        <section class="guide-notice">
+            <div class="guide-notice-icon">
+                <span class="material-symbols-outlined">info</span>
+            </div>
+
+            <div>
+                <h2>تنويه حول محتوى هذه الصفحة</h2>
+                <p>
+                    المعلومات المعروضة هنا إرشادات تنظيمية تساعد على فهم
+                    متطلبات إعداد مشاريع التخرج، ولا تُعد نقلًا حرفيًا عن
+                    دليل الكلية. يجب الرجوع إلى النسخة الرسمية المعتمدة
+                    عند تحديد القيم والمتطلبات النهائية.
+                </p>
+            </div>
+        </section>
+
+<!-- بطاقة الدليل الرسمي PDF -->
+<section class="guide-pdf-card">
+
+    <div class="guide-pdf-icon">
+        <span class="material-symbols-outlined">picture_as_pdf</span>
+    </div>
+
+    <div class="guide-pdf-content">
+        <span class="guide-pdf-label">النسخة الرسمية</span>
+        <h2>دليل مشاريع التخرج PDF</h2>
+        <p>
+            اطلعي على النسخة الرسمية من دليل كلية تقنية المعلومات
+            لمعرفة التعليمات والمتطلبات المعتمدة لمشاريع التخرج.
+        </p>
+
+        <div class="guide-pdf-actions">
+            <a href="{{ url_for('static', filename='files/guide.pdf') }}"
+               target="_blank"
+               rel="noopener noreferrer"
+               class="guide-pdf-view">
+                <span class="material-symbols-outlined">visibility</span>
+                عرض الدليل
+            </a>
+
+            <a href="{{ url_for('static', filename='files/guide.pdf') }}"
+               download="guide.pdf"
+               class="guide-pdf-download">
+                <span class="material-symbols-outlined">download</span>
+                تحميل الدليل
+            </a>
+        </div>
+    </div>
+
+</section>
+
+
+        <!-- أقسام الدليل -->
+        <section class="guide-content-section" id="guide-sections">
+
+            <div class="guide-section-heading">
+                <div>
+                    <span class="guide-section-label">محتويات الدليل</span>
+                    <h2>الأقسام الرئيسية</h2>
+                    <p>تعرفي على الجوانب الأساسية التي يتناولها إعداد تقرير مشروع التخرج.</p>
+                </div>
+
+                <span class="guide-heading-decoration material-symbols-outlined">
+                    auto_stories
+                </span>
+            </div>
+
+            <div class="guide-sections">
+
+                <article class="guide-card">
+                    <span class="guide-card-number">01</span>
+                    <div class="guide-card-icon">
+                        <span class="material-symbols-outlined">description</span>
+                    </div>
+                    <h3>تنسيق الصفحات</h3>
+                    <p>
+                        إعدادات الصفحة والهوامش وحجم الورق واتجاه الصفحة
+                        وفق المتطلبات المحددة في الدليل.
+                    </p>
+                    <span class="guide-card-tag">إعداد الصفحة</span>
+                </article>
+
+                <article class="guide-card">
+                    <span class="guide-card-number">02</span>
+                    <div class="guide-card-icon">
+                        <span class="material-symbols-outlined">format_size</span>
+                    </div>
+                    <h3>تنسيق النصوص</h3>
+                    <p>
+                        نوع الخط وحجمه ولونه، والمسافات بين الأسطر
+                        والفقرات وطريقة تنسيق النص.
+                    </p>
+                    <span class="guide-card-tag">تنسيق الكتابة</span>
+                </article>
+
+                <article class="guide-card">
+                    <span class="guide-card-number">03</span>
+                    <div class="guide-card-icon">
+                        <span class="material-symbols-outlined">format_list_numbered</span>
+                    </div>
+                    <h3>العناوين والفصول</h3>
+                    <p>
+                        تنظيم عناوين الفصول والأقسام والعناوين الفرعية
+                        وترقيمها بصورة متسقة.
+                    </p>
+                    <span class="guide-card-tag">تنظيم المحتوى</span>
+                </article>
+
+                <article class="guide-card">
+                    <span class="guide-card-number">04</span>
+                    <div class="guide-card-icon">
+                        <span class="material-symbols-outlined">table_chart</span>
+                    </div>
+                    <h3>الجداول والأشكال</h3>
+                    <p>
+                        إدراج الجداول والصور والأشكال، وترقيمها،
+                        وإضافة العناوين التوضيحية المناسبة.
+                    </p>
+                    <span class="guide-card-tag">العناصر التوضيحية</span>
+                </article>
+
+                <article class="guide-card">
+                    <span class="guide-card-number">05</span>
+                    <div class="guide-card-icon">
+                        <span class="material-symbols-outlined">library_books</span>
+                    </div>
+                    <h3>المراجع والاقتباسات</h3>
+                    <p>
+                        توثيق المصادر والاقتباسات داخل التقرير،
+                        وإعداد قائمة المراجع وفق النظام المعتمد.
+                    </p>
+                    <span class="guide-card-tag">التوثيق الأكاديمي</span>
+                </article>
+
+                <article class="guide-card">
+                    <span class="guide-card-number">06</span>
+                    <div class="guide-card-icon">
+                        <span class="material-symbols-outlined">account_tree</span>
+                    </div>
+                    <h3>مكونات التقرير</h3>
+                    <p>
+                        ترتيب الصفحات التمهيدية والفصول والخاتمة
+                        والمراجع والملاحق وفق الهيكل المطلوب.
+                    </p>
+                    <span class="guide-card-tag">هيكل التقرير</span>
+                </article>
+
+            </div>
+        </section>
+
+
+        <!-- الهيكل العام للتقرير -->
+        <section class="guide-block">
+
+            <div class="guide-section-heading">
+                <div>
+                    <span class="guide-section-label">ترتيب أجزاء المشروع</span>
+                    <h2>الهيكل العام لمشروع التخرج</h2>
+                    <p>
+                        تصور تنظيمي للأجزاء التي قد يتضمنها تقرير مشروع التخرج.
+                        يعتمد الترتيب النهائي على دليل الكلية.
+                    </p>
+                </div>
+
+                <span class="guide-heading-decoration material-symbols-outlined">
+                    schema
+                </span>
+            </div>
+
+            <div class="guide-structure">
+
+                <div class="structure-item">
+                    <span class="structure-number">01</span>
+                    <div>
+                        <h3>الصفحات التمهيدية</h3>
+                        <p>صفحة العنوان، الإهداء، الشكر والتقدير، الملخص، الفهرس.</p>
+                    </div>
+                </div>
+
+                <div class="structure-connector"></div>
+
+                <div class="structure-item">
+                    <span class="structure-number">02</span>
+                    <div>
+                        <h3>الفصول الرئيسية</h3>
+                        <p>المقدمة، الخلفية النظرية، التحليل والتصميم، التنفيذ والاختبار، بحسب طبيعة المشروع.</p>
+                    </div>
+                </div>
+
+                <div class="structure-connector"></div>
+
+                <div class="structure-item">
+                    <span class="structure-number">03</span>
+                    <div>
+                        <h3>الخاتمة</h3>
+                        <p>النتائج التي تم التوصل إليها، والاستنتاجات والتوصيات.</p>
+                    </div>
+                </div>
+
+                <div class="structure-connector"></div>
+
+                <div class="structure-item">
+                    <span class="structure-number">04</span>
+                    <div>
+                        <h3>المراجع والملاحق</h3>
+                        <p>المصادر المستخدمة، والمواد الإضافية الداعمة لمحتوى المشروع.</p>
+                    </div>
+                </div>
+
+            </div>
+
+            <p class="guide-small-note">
+                هذا الهيكل توضيحي، ولا يعني أن جميع المشاريع يجب أن تتبع
+                هذا الترتيب دون الرجوع إلى الدليل الرسمي.
+            </p>
+
+        </section>
+
+
+        <!-- مواصفات التنسيق -->
+        <section class="guide-block">
+
+            <div class="guide-section-heading">
+                <div>
+                    <span class="guide-section-label">متطلبات التنسيق</span>
+                    <h2>مواصفات تنسيق التقرير</h2>
+                    <p>
+                        أهم عناصر التنسيق التي ينبغي مراجعتها عند إعداد ملف المشروع.
+                    </p>
+                </div>
+
+                <span class="guide-heading-decoration material-symbols-outlined">
+                    tune
+                </span>
+            </div>
+
+            <div class="guide-table-wrapper">
+                <table class="guide-table">
+                    <thead>
+                        <tr>
+                            <th>عنصر التنسيق</th>
+                            <th>ما الذي يجب مراجعته؟</th>
+                            <th>المتطلب المعتمد</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        <tr>
+                            <td>حجم الورق</td>
+                            <td>التأكد من اختيار حجم الصفحة الصحيح.</td>
+                            <td><span class="guide-reference-label">يراجع الدليل الرسمي</span></td>
+                        </tr>
+
+                        <tr>
+                            <td>هوامش الصفحة</td>
+                            <td>مراجعة الهوامش العلوية والسفلية واليمنى واليسرى.</td>
+                            <td><span class="guide-reference-label">يراجع الدليل الرسمي</span></td>
+                        </tr>
+
+                        <tr>
+                            <td>نوع الخط</td>
+                            <td>التأكد من استخدام نوع الخط المطلوب للنصوص العربية والإنجليزية.</td>
+                            <td><span class="guide-reference-label">يراجع الدليل الرسمي</span></td>
+                        </tr>
+
+                        <tr>
+                            <td>حجم الخط</td>
+                            <td>مراجعة أحجام الخطوط للنصوص والعناوين.</td>
+                            <td><span class="guide-reference-label">يراجع الدليل الرسمي</span></td>
+                        </tr>
+
+                        <tr>
+                            <td>تباعد الأسطر</td>
+                            <td>التأكد من تناسق المسافات بين الأسطر والفقرات.</td>
+                            <td><span class="guide-reference-label">يراجع الدليل الرسمي</span></td>
+                        </tr>
+
+                        <tr>
+                            <td>لون الخط</td>
+                            <td>مراجعة ألوان النصوص والتأكد من الالتزام بالتنسيق المطلوب.</td>
+                            <td><span class="guide-reference-label">يراجع الدليل الرسمي</span></td>
+                        </tr>
+
+                        <tr>
+                            <td>ترقيم الصفحات</td>
+                            <td>مراجعة مواضع الترقيم وطريقته في أجزاء التقرير.</td>
+                            <td><span class="guide-reference-label">يراجع الدليل الرسمي</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="guide-info-tip">
+                <span class="material-symbols-outlined">lightbulb</span>
+                <p>
+                    يمكن أن تختلف مواصفات التنسيق بين الصفحات التمهيدية
+                    ومتن التقرير؛ لذلك يجب مراجعة التعليمات الخاصة بكل جزء.
+                </p>
+            </div>
+
+        </section>
+
+
+        <!-- قائمة التحقق -->
+        <section class="guide-block">
+
+            <div class="guide-section-heading">
+                <div>
+                    <span class="guide-section-label">قبل تسليم المشروع</span>
+                    <h2>قائمة مراجعة الطالب</h2>
+                    <p>استخدمي هذه القائمة للتأكد من مراجعة الأجزاء الأساسية في تقريرك.</p>
+                </div>
+
+                <span class="guide-heading-decoration material-symbols-outlined">
+                    checklist
+                </span>
+            </div>
+
+            <div class="guide-checklist">
+
+                <div class="checklist-column">
+                    <h3>
+                        <span class="material-symbols-outlined">folder_open</span>
+                        مكونات التقرير
+                    </h3>
+
+                    <label class="guide-check-item">
+                        <input type="checkbox">
+                        <span>صفحة عنوان المشروع</span>
+                    </label>
+
+                    <label class="guide-check-item">
+                        <input type="checkbox">
+                        <span>الملخص والفهرس</span>
+                    </label>
+
+                    <label class="guide-check-item">
+                        <input type="checkbox">
+                        <span>الفصول والأقسام الرئيسية</span>
+                    </label>
+
+                    <label class="guide-check-item">
+                        <input type="checkbox">
+                        <span>الخاتمة والتوصيات</span>
+                    </label>
+
+                    <label class="guide-check-item">
+                        <input type="checkbox">
+                        <span>المراجع والملاحق عند الحاجة</span>
+                    </label>
+                </div>
+
+                <div class="checklist-column">
+                    <h3>
+                        <span class="material-symbols-outlined">edit_document</span>
+                        التنسيق والمراجعة
+                    </h3>
+
+                    <label class="guide-check-item">
+                        <input type="checkbox">
+                        <span>مراجعة نوع الخط وحجمه</span>
+                    </label>
+
+                    <label class="guide-check-item">
+                        <input type="checkbox">
+                        <span>مراجعة الهوامش وحجم الورق</span>
+                    </label>
+
+                    <label class="guide-check-item">
+                        <input type="checkbox">
+                        <span>مراجعة ترقيم الصفحات والعناوين</span>
+                    </label>
+
+                    <label class="guide-check-item">
+                        <input type="checkbox">
+                        <span>ترقيم الجداول والأشكال</span>
+                    </label>
+
+                    <label class="guide-check-item">
+                        <input type="checkbox">
+                        <span>مراجعة المراجع والاقتباسات</span>
+                    </label>
+                </div>
+
+            </div>
+
+            <p class="guide-small-note">
+                هذه القائمة تذكيرية فقط، ولا تحل محل متطلبات الدليل أو عملية التدقيق.
+            </p>
+
+        </section>
+
+
+        <!-- الأخطاء الشائعة -->
+        <section class="guide-block">
+
+            <div class="guide-section-heading">
+                <div>
+                    <span class="guide-section-label">انتبه لهذه النقاط</span>
+                    <h2>أخطاء شائعة أثناء إعداد التقرير</h2>
+                    <p>أمثلة على أمور قد تؤثر في تنظيم التقرير وجودته.</p>
+                </div>
+
+                <span class="guide-heading-decoration material-symbols-outlined">
+                    warning
+                </span>
+            </div>
+
+            <div class="guide-mistakes-grid">
+
+                <div class="guide-mistake">
+                    <span class="material-symbols-outlined">font_download</span>
+                    <div>
+                        <h3>عدم توحيد الخطوط</h3>
+                        <p>استخدام أنواع أو أحجام مختلفة دون مراعاة متطلبات كل جزء.</p>
+                    </div>
+                </div>
+
+                <div class="guide-mistake">
+                    <span class="material-symbols-outlined">format_list_numbered</span>
+                    <div>
+                        <h3>عدم اتساق الترقيم</h3>
+                        <p>وجود اختلاف في ترقيم الفصول والعناوين الفرعية.</p>
+                    </div>
+                </div>
+
+                <div class="guide-mistake">
+                    <span class="material-symbols-outlined">image</span>
+                    <div>
+                        <h3>إهمال عناوين الأشكال</h3>
+                        <p>إدراج الجداول والصور دون ترقيم أو توضيح مناسب.</p>
+                    </div>
+                </div>
+
+                <div class="guide-mistake">
+                    <span class="material-symbols-outlined">format_align_right</span>
+                    <div>
+                        <h3>اختلاف تنسيق الفقرات</h3>
+                        <p>عدم المحافظة على نمط موحد للمحاذاة والمسافات.</p>
+                    </div>
+                </div>
+
+                <div class="guide-mistake">
+                    <span class="material-symbols-outlined">menu_book</span>
+                    <div>
+                        <h3>نقص بيانات المراجع</h3>
+                        <p>ذكر مصادر داخل النص دون إدراج بياناتها في قائمة المراجع.</p>
+                    </div>
+                </div>
+
+                <div class="guide-mistake">
+                    <span class="material-symbols-outlined">fact_check</span>
+                    <div>
+                        <h3>عدم مراجعة التقرير كاملًا</h3>
+                        <p>الاعتماد على مراجعة بعض الصفحات وإهمال بقية أجزاء التقرير.</p>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+
+        <!-- إرشادات التوثيق -->
+        <section class="guide-block guide-reference-section">
+
+            <div class="guide-section-heading">
+                <div>
+                    <span class="guide-section-label">الأمانة العلمية</span>
+                    <h2>إرشادات المراجع والاقتباسات</h2>
+                    <p>نقاط تساعد على استخدام المصادر وتوثيقها بطريقة أكاديمية سليمة.</p>
+                </div>
+
+                <span class="guide-heading-decoration material-symbols-outlined">
+                    menu_book
+                </span>
+            </div>
+
+            <div class="reference-guidelines">
+
+                <div class="reference-guideline">
+                    <span class="reference-guideline-number">01</span>
+                    <div>
+                        <h3>توثيق المعلومات</h3>
+                        <p>اذكري المصدر عند الاستفادة من معلومات أو أفكار مأخوذة من أعمال الآخرين.</p>
+                    </div>
+                </div>
+
+                <div class="reference-guideline">
+                    <span class="reference-guideline-number">02</span>
+                    <div>
+                        <h3>التمييز بين الاقتباس وإعادة الصياغة</h3>
+                        <p>احرصي على توضيح الاقتباس المباشر، وتوثيق الأفكار التي تمت إعادة صياغتها.</p>
+                    </div>
+                </div>
+
+                <div class="reference-guideline">
+                    <span class="reference-guideline-number">03</span>
+                    <div>
+                        <h3>اكتمال بيانات المصدر</h3>
+                        <p>راجعي بيانات كل مرجع، مثل اسم المؤلف والعنوان وسنة النشر والبيانات المطلوبة وفق نظام التوثيق المعتمد.</p>
+                    </div>
+                </div>
+
+                <div class="reference-guideline">
+                    <span class="reference-guideline-number">04</span>
+                    <div>
+                        <h3>توحيد أسلوب التوثيق</h3>
+                        <p>استخدمي أسلوب التوثيق الذي تحدده الكلية بصورة متسقة في كامل التقرير.</p>
+                    </div>
+                </div>
+
+            </div>
+
+            <p class="guide-small-note">
+                الأمثلة التفصيلية وطريقة كتابة المرجع يجب أن تتوافق مع نظام التوثيق
+                المعتمد في دليل الكلية.
+            </p>
+
+        </section>
+
+
+        <!-- قاموس المصطلحات -->
+        <section class="guide-block">
+
+            <div class="guide-section-heading">
+                <div>
+                    <span class="guide-section-label">مصطلحات مهمة</span>
+                    <h2>قاموس المصطلحات الأكاديمية</h2>
+                    <p>تعرفي على وظيفة بعض الأجزاء الأساسية في التقرير.</p>
+                </div>
+
+                <span class="guide-heading-decoration material-symbols-outlined">
+                    translate
+                </span>
+            </div>
+
+            <div class="guide-glossary">
+
+                <div class="glossary-item">
+                    <span>الملخص</span>
+                    <p>عرض موجز لفكرة المشروع وأهدافه وأهم ما توصل إليه.</p>
+                </div>
+
+                <div class="glossary-item">
+                    <span>المقدمة</span>
+                    <p>تمهيد يعرّف بموضوع المشروع ومشكلته وأهدافه وأهميته.</p>
+                </div>
+
+                <div class="glossary-item">
+                    <span>الدراسات السابقة</span>
+                    <p>عرض وتحليل الأعمال والأبحاث السابقة المرتبطة بموضوع المشروع.</p>
+                </div>
+
+                <div class="glossary-item">
+                    <span>المنهجية</span>
+                    <p>الأسلوب والخطوات التي اتُّبعت لتنفيذ المشروع أو دراسة المشكلة.</p>
+                </div>
+
+                <div class="glossary-item">
+                    <span>النتائج</span>
+                    <p>المخرجات والملاحظات التي تم التوصل إليها بعد تنفيذ العمل.</p>
+                </div>
+
+                <div class="glossary-item">
+                    <span>التوصيات</span>
+                    <p>مقترحات مبنية على نتائج المشروع ويمكن الاستفادة منها مستقبلًا.</p>
+                </div>
+
+                <div class="glossary-item">
+                    <span>الملاحق</span>
+                    <p>مواد إضافية تدعم التقرير، مثل النماذج أو الوثائق أو البيانات.</p>
+                </div>
+
+                <div class="glossary-item">
+                    <span>الاقتباس</span>
+                    <p>استخدام نص أو فكرة من مصدر آخر مع الإشارة إلى المصدر.</p>
+                </div>
+
+            </div>
+        </section>
+
+
+        <!-- تنبيه ختامي -->
+        <section class="guide-final-note">
+            <div class="guide-final-icon">
+                <span class="material-symbols-outlined">school</span>
+            </div>
+
+            <div>
+                <h2>اجعلي الدليل مرجعك أثناء إعداد المشروع</h2>
+                <p>
+                    مراجعة متطلبات التقرير قبل التسليم تساعد على اكتشاف
+                    أوجه النقص ومراجعة التنسيق والمحتوى بصورة أكثر تنظيمًا.
+                </p>
+            </div>
+        </section>
+
+
+        <!-- أزرار أسفل الصفحة -->
+        <div class="guide-actions">
+
+            <button type="button" class="guide-back-button" onclick="goBack()">
+                <span class="material-symbols-outlined">arrow_forward</span>
+                رجوع
+            </button>
+
+            <a href="{{ url_for('dashboard') }}" class="guide-dashboard-button">
+                <span class="material-symbols-outlined">dashboard</span>
+                لوحة التحكم
+            </a>
+
+            <a href="{{ url_for('upload') }}" class="guide-upload-button">
+                <span class="material-symbols-outlined">upload_file</span>
+                رفع ملف المشروع
+            </a>
+
+        </div>
+
+       <footer class="site-footer">
+
+        <div class="container footer-main">
+
+            <div class="brand footer-brand">
+
+                <span class="brand-mark">
+                    <span class="material-symbols-outlined">fact_check</span>
+                </span>
+
+                <span class="brand-copy">
+                    <strong>مدقق مشاريع التخرج</strong>
+                    <small>كلية تقنية المعلومات - جامعة مصراتة</small>
+                </span>
+
+            </div>
+
+
+            <div class="footer-links">
+                <a href="#home">الرئيسية</a>
+                <a href="#about">عن المنصة</a>
+                <a href="#services">الخدمات</a>
+                <a href="#steps">طريقة الاستخدام</a>
+            </div>
+
+
+            <div class="footer-actions">
+
+                <a href="{{ url_for('login') }}">
+                    تسجيل الدخول
+                </a>
+
+                <a href="{{ url_for('register') }}">
+                    إنشاء حساب
+                </a>
+
+            </div>
+
+        </div>
+
+
+        <div class="container footer-bottom">
+
+            <span>
+                منصة مساندة لتدقيق ملفات مشاريع التخرج.
+            </span>
+
+            <span>
+                © {{ current_year|default('2026') }} جميع الحقوق محفوظة.
+            </span>
+
+        </div>
+
+    </footer>
+
+    </main>
+
+
+    <script>
+        function goBack() {
+            if (window.history.length > 1) {
+                window.history.back();
+            } else {
+                window.location.href = "{{ url_for('dashboard') }}";
+            }
+        }
+    </script>
+{% if session.get('role') == 'student' %}
+    {% include 'chatbot_widget.html' %}
+{% endif %}
+</body>
+</html>

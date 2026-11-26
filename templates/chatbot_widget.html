@@ -1,0 +1,159 @@
+
+<div class="chatbot-widget" id="chatbotWidget">
+
+    <!-- زر المساعد العائم -->
+    <button type="button"
+            class="chatbot-toggle"
+            id="chatbotToggle"
+            aria-label="فتح المساعد الذكي"
+            aria-expanded="false"
+            aria-controls="chatbotWindow">
+
+        <span class="material-symbols-outlined chatbot-open-icon">
+            forum
+        </span>
+
+        <span class="material-symbols-outlined chatbot-close-icon">
+            close
+        </span>
+
+        <span class="chatbot-tooltip">اسألي المساعد الذكي</span>
+
+    </button>
+
+
+    <!-- نافذة المساعد -->
+    <section class="chatbot-window"
+             id="chatbotWindow"
+             aria-label="المساعد الذكي"
+             aria-hidden="true">
+
+
+        <!-- رأس النافذة -->
+        <div class="chatbot-header">
+
+            <div class="chatbot-header-info">
+
+                <div class="chatbot-avatar">
+                    <span class="material-symbols-outlined">
+                        smart_toy
+                    </span>
+                </div>
+
+                <div class="chatbot-title-info">
+
+                    <h3>المساعد الذكي</h3>
+
+                    <span class="chatbot-status">
+                        <span class="status-dot"></span>
+                        جاهز لمساعدتك
+                    </span>
+
+                </div>
+
+            </div>
+
+
+            <button type="button"
+                    class="chatbot-minimize"
+                    id="chatbotMinimize"
+                    aria-label="إغلاق نافذة المساعد">
+
+                <span class="material-symbols-outlined">
+                    close
+                </span>
+
+            </button>
+
+        </div>
+
+
+        <!-- محتوى المحادثة -->
+        <div class="chatbot-messages" id="chatbotMessages">
+
+            <!-- رسالة الترحيب -->
+            <div class="chatbot-message bot-message">
+
+                <div class="message-avatar">
+                    <span class="material-symbols-outlined">
+                        smart_toy
+                    </span>
+                </div>
+
+                <div class="message-content">
+
+                    <div class="message-bubble">أهلًا بكِ في منصة مدقق مشاريع التخرج!
+
+أنا المساعد الذكي، هنا لمساعدتكِ في الاستفادة من خدمات المنصة والإجابة عن استفساراتكِ.
+
+يمكنكِ سؤالي عن طريقة رفع الملفات، وفهم نتائج التدقيق والملاحظات، بالإضافة إلى بعض الإرشادات المتعلقة بإعداد مشاريع التخرج في مجال تقنية المعلومات.
+
+كيف يمكنني مساعدتكِ اليوم؟</div>
+
+                    <span class="message-time">
+                        المساعد الذكي
+                    </span>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- الأسئلة المقترحة -->
+        <div class="chatbot-suggestions" id="chatbotSuggestions">
+
+            <button type="button"
+                    data-question="كيف أرفع ملف المشروع؟">
+                <span class="material-symbols-outlined">upload_file</span>
+                رفع ملف المشروع
+            </button>
+
+            <button type="button"
+                    data-question="ماذا تعني نسبة المطابقة؟">
+                <span class="material-symbols-outlined">analytics</span>
+                نسبة المطابقة
+            </button>
+
+            <button type="button"
+                    data-question="ماذا تعني ملاحظة الهوامش؟">
+                <span class="material-symbols-outlined">description</span>
+                ملاحظات التنسيق
+            </button>
+
+        </div>
+
+
+        <!-- إدخال الرسائل -->
+        <form class="chatbot-input-area" id="chatbotForm">
+
+            <input type="text"
+                   id="chatbotInput"
+                   placeholder="اكتبي سؤالك هنا..."
+                   maxlength="1000"
+                   autocomplete="off"
+                   required>
+
+            <button type="submit"
+                    id="chatbotSend"
+                    aria-label="إرسال الرسالة">
+
+                <span class="material-symbols-outlined">
+                    send
+                </span>
+
+            </button>
+
+        </form>
+
+
+        <!-- تذييل النافذة -->
+        <div class="chatbot-footer">
+            <span class="material-symbols-outlined">info</span>
+            مساعدكِ لفهم خدمات المنصة ونتائج التدقيق
+        </div>
+
+    </section>
+
+</div>

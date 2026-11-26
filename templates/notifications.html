@@ -1,0 +1,422 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>الإشعارات | مدقق مشاريع التخرج</title>
+
+    <!-- الخطوط والأيقونات -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap"
+        rel="stylesheet"
+    >
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined"
+        rel="stylesheet"
+    >
+
+    <!-- ملف التنسيق الرئيسي -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="{{ url_for('static', filename='js/main.js') }}" defer></script>
+</head>
+
+<body class="notifications-page-body">
+
+<!-- ================= الشريط العلوي ================= -->
+
+<header class="site-header">
+    <div class="container header-inner">
+
+        <button type="button"
+                class="guide-header-back"
+                onclick="goBack()"
+                aria-label="رجوع"
+                title="رجوع">
+            <span class="material-symbols-outlined">arrow_forward</span>
+        </button>
+
+        <a class="brand" href="/" aria-label="العودة إلى الرئيسية">
+            <span class="brand-mark">
+                <span class="material-symbols-outlined">fact_check</span>
+            </span>
+
+            <span class="brand-copy">
+                <strong>مدقق مشاريع التخرج</strong>
+                <small>كلية تقنية المعلومات | جامعة مصراتة</small>
+            </span>
+        </a>
+
+        <nav class="main-nav" aria-label="القائمة الرئيسية">
+
+            <a class="active" href="{{ url_for('home') }}#home">
+                الرئيسية
+            </a>
+
+            {% if session.get('role') == 'admin' %}
+
+                <a href="{{ url_for('admin_dashboard') }}">
+                    لوحة المسؤول
+                </a>
+
+                <a href="{{ url_for('profile') }}">
+                    الملف الشخصي
+                </a>
+
+            {% elif session.get('role') == 'student' %}
+
+                <a href="{{ url_for('dashboard') }}">
+                    لوحة التحكم
+                </a>
+
+                <a href="{{ url_for('profile') }}">
+                    الملف الشخصي
+                </a>
+
+            {% endif %}
+
+            <a href="{{ url_for('home') }}#about">عن المنصة</a>
+            <a href="{{ url_for('home') }}#services">الخدمات</a>
+            <a href="{{ url_for('home') }}#steps">طريقة الاستخدام</a>
+
+        </nav>
+
+       {% if session.get('role') == 'student' %}
+<a href="{{ url_for('student_notifications') }}"
+   class="notification-bell"
+   title="الإشعارات"
+   aria-label="الإشعارات">
+
+    <span class="material-symbols-outlined">notifications</span>
+
+    {% if unread_notifications_count > 0 %}
+        <span class="notification-badge">
+            {{ unread_notifications_count }}
+        </span>
+    {% endif %}
+
+</a>
+{% endif %}
+
+        <div class="header-actions">
+
+            {% if session.get('uid') %}
+
+                <form action="{{ url_for('logout') }}"
+                      method="POST"
+                      style="margin: 0;">
+
+                    <button type="submit"
+                            class="button button-outline button-small">
+                        تسجيل الخروج
+                    </button>
+
+                </form>
+
+                <a class="button button-primary button-small"
+                   href="{{ url_for('register') }}">
+                    إنشاء حساب
+                </a>
+
+            {% else %}
+
+                <a class="button button-outline button-small"
+                   href="{{ url_for('login') }}">
+                    تسجيل الدخول
+                </a>
+
+                <a class="button button-primary button-small"
+                   href="{{ url_for('register') }}">
+                    إنشاء حساب
+                </a>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+</header>
+
+
+<!-- ================= محتوى الإشعارات ================= -->
+
+<main class="container notifications-page">
+
+    <!-- مقدمة الصفحة -->
+    <section class="notifications-hero">
+
+        <div class="notifications-hero-content">
+
+            <span class="notifications-eyebrow">
+                <span class="material-symbols-outlined">notifications_active</span>
+                مركز التنبيهات
+            </span>
+
+            <h1>الإشعارات</h1>
+
+            <p>
+                تابعي آخر المستجدات المتعلقة بملفاتك ونتائج التدقيق
+                والتحديثات الخاصة بمعايير المنصة.
+            </p>
+
+        </div>
+
+        <div class="notifications-hero-icon">
+            <span class="material-symbols-outlined">notifications</span>
+            <span class="hero-decoration decoration-one"></span>
+            <span class="hero-decoration decoration-two"></span>
+        </div>
+
+    </section>
+
+
+    <!-- رسائل النظام -->
+    {% if message %}
+        <div class="notifications-message">
+            <span class="material-symbols-outlined">info</span>
+            {{ message }}
+        </div>
+    {% endif %}
+
+
+    <!-- عنوان قائمة الإشعارات -->
+    <section class="notifications-section">
+
+        <div class="notifications-section-heading">
+
+            <div>
+                <span class="notifications-section-label">آخر المستجدات</span>
+                <h2>جميع الإشعارات</h2>
+                <p>يمكنك الاطلاع على تفاصيل الإشعارات وتحديدها كمقروءة.</p>
+            </div>
+
+            {% if notifications %}
+
+                <form method="POST"
+                      action="{{ url_for('mark_all_notifications_read') }}"
+                      class="notifications-read-all-form">
+
+                    <button type="submit" class="notifications-read-all">
+                        <span class="material-symbols-outlined">done_all</span>
+                        تحديد الكل كمقروء
+                    </button>
+
+                </form>
+
+            {% endif %}
+
+        </div>
+
+
+        <!-- قائمة الإشعارات -->
+        {% if notifications %}
+
+            <div class="notifications-list">
+
+                {% for item in notifications %}
+
+                    <article class="notification-item
+                        {% if not item.get('isRead', False) %}unread{% else %}read{% endif %}">
+
+                        <div class="notification-icon
+                            {% if item.get('type') == 'audit' %}
+                                notification-audit
+                            {% elif item.get('type') == 'rules' %}
+                                notification-rules
+                            {% else %}
+                                notification-general
+                            {% endif %}">
+
+                            {% if item.get('type') == 'audit' %}
+
+                                <span class="material-symbols-outlined">
+                                    fact_check
+                                </span>
+
+                            {% elif item.get('type') == 'rules' %}
+
+                                <span class="material-symbols-outlined">
+                                    settings
+                                </span>
+
+                            {% else %}
+
+                                <span class="material-symbols-outlined">
+                                    info
+                                </span>
+
+                            {% endif %}
+
+                        </div>
+
+
+                        <div class="notification-content">
+
+                            <div class="notification-title-row">
+
+                                <h3>
+                                    {{ item.get('title', 'إشعار جديد') }}
+                                </h3>
+
+                                {% if not item.get('isRead', False) %}
+                                    <span class="notification-new-label">
+                                        جديد
+                                    </span>
+                                {% endif %}
+
+                            </div>
+
+                            <p>
+                                {{ item.get('message', '') }}
+                            </p>
+
+                            <div class="notification-footer">
+
+                                <span class="notification-date">
+                                    <span class="material-symbols-outlined">
+                                        schedule
+                                    </span>
+
+                                    {{ item.get('createdAt', '') }}
+                                </span>
+
+                                {% if not item.get('isRead', False) %}
+
+                                    <form method="POST"
+                                          action="{{ url_for('mark_notification_read', notification_id=item.get('notification_id')) }}">
+
+                                        <button type="submit"
+                                                class="notification-read-button">
+
+                                            <span class="material-symbols-outlined">
+                                                mark_email_read
+                                            </span>
+
+                                            تحديد كمقروء
+
+                                        </button>
+
+                                    </form>
+
+                                {% else %}
+
+                                    <span class="notification-read-label">
+                                        <span class="material-symbols-outlined">
+                                            check_circle
+                                        </span>
+                                        تمت القراءة
+                                    </span>
+
+                                {% endif %}
+
+                            </div>
+
+                        </div>
+
+                        {% if not item.get('isRead', False) %}
+                            <span class="notification-unread-dot"></span>
+                        {% endif %}
+
+                    </article>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <!-- لا توجد إشعارات -->
+            <div class="notifications-empty">
+
+                <div class="notifications-empty-icon">
+                    <span class="material-symbols-outlined">
+                        notifications_off
+                    </span>
+                </div>
+
+                <h2>لا توجد إشعارات حاليًا</h2>
+
+                <p>
+                    ستظهر هنا الإشعارات عند اكتمال التدقيق
+                    أو تحديث معايير التدقيق.
+                </p>
+
+                <a href="{{ url_for('home') }}" class="notifications-home-link">
+                    <span class="material-symbols-outlined">home</span>
+                    العودة إلى الرئيسية
+                </a>
+
+            </div>
+
+        {% endif %}
+
+    </section>
+
+</main>
+
+
+<!-- ================= التذييل ================= -->
+
+<footer class="site-footer">
+
+        <div class="container footer-main">
+
+            <div class="brand footer-brand">
+
+                <span class="brand-mark">
+                    <span class="material-symbols-outlined">fact_check</span>
+                </span>
+
+                <span class="brand-copy">
+                    <strong>مدقق مشاريع التخرج</strong>
+                    <small>كلية تقنية المعلومات - جامعة مصراتة</small>
+                </span>
+
+            </div>
+
+
+            <div class="footer-links">
+                <a href="#home">الرئيسية</a>
+                <a href="#about">عن المنصة</a>
+                <a href="#services">الخدمات</a>
+                <a href="#steps">طريقة الاستخدام</a>
+            </div>
+
+
+            <div class="footer-actions">
+
+                <a href="{{ url_for('login') }}">
+                    تسجيل الدخول
+                </a>
+
+                <a href="{{ url_for('register') }}">
+                    إنشاء حساب
+                </a>
+
+            </div>
+
+        </div>
+
+
+        <div class="container footer-bottom">
+
+            <span>
+                منصة مساندة لتدقيق ملفات مشاريع التخرج.
+            </span>
+
+            <span>
+                © {{ current_year|default('2026') }} جميع الحقوق محفوظة.
+            </span>
+
+        </div>
+
+    </footer>
+
+</body>
+</html>

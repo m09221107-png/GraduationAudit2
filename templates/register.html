@@ -1,0 +1,296 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>إنشاء حساب جديد | مدقق مشاريع التخرج</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700;800&family=Material+Symbols+Outlined" rel="stylesheet">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="{{ url_for('static', filename='js/main.js') }}" defer></script>
+</head>
+
+<body class="register-page">
+
+    <!-- الشريط العلوي -->
+    <header class="site-header">
+        <div class="container header-inner">
+         <button type="button"
+                class="guide-header-back"
+                onclick="goBack()"
+                aria-label="رجوع"
+                title="رجوع">
+            <span class="material-symbols-outlined">arrow_forward</span>
+        </button>
+            <a class="brand" href="{{ url_for('home') }}" aria-label="العودة إلى الرئيسية">
+
+                <span class="brand-mark">
+                    <span class="material-symbols-outlined">fact_check</span>
+                </span>
+
+                <span class="brand-copy">
+                    <strong>مدقق مشاريع التخرج</strong>
+                    <small>كلية تقنية المعلومات | جامعة مصراتة</small>
+                </span>
+
+            </a>
+
+            <nav class="main-nav" aria-label="القائمة الرئيسية">
+                <a href="{{ url_for('home') }}#home">الرئيسية</a>
+                <a href="{{ url_for('profile') }}">
+    الملف الشخصي
+</a>
+                <a href="{{ url_for('home') }}#about">عن المنصة</a>
+                <a href="{{ url_for('home') }}#services">الخدمات</a>
+                <a href="{{ url_for('home') }}#steps">طريقة الاستخدام</a>
+            </nav>
+
+            <div class="header-actions">
+
+                <a
+                    class="button button-outline button-small"
+                    href="{{ url_for('login') }}"
+                >
+                    تسجيل الدخول
+                </a>
+
+                <a
+                    class="button button-primary button-small"
+                    href="{{ url_for('register') }}"
+                >
+                    إنشاء حساب
+                </a>
+
+            </div>
+
+        </div>
+    </header>
+
+    <!-- محتوى الصفحة -->
+    <main class="register-main">
+
+        <div class="register-layout">
+
+            <!-- الجانب التعريفي -->
+            <section class="register-welcome">
+
+                <span class="register-eyebrow">
+                    <span class="material-symbols-outlined">person_add</span>
+                    انضمي إلى المنصة
+                </span>
+
+                <h1>
+                    ابدئي رحلتك نحو
+                    <span>مشروع تخرج أكثر تنظيمًا</span>
+                </h1>
+
+                <p class="register-welcome-description">
+                    أنشئي حسابك للاستفادة من خدمات تدقيق ملفات مشاريع التخرج،
+                    ومراجعة التنسيق والمحتوى الأكاديمي وفق معايير دليل كلية
+                    تقنية المعلومات بجامعة مصراتة.
+                </p>
+
+                <div class="register-benefits">
+
+                    <div class="register-benefit">
+                        <span class="register-benefit-icon">
+                            <span class="material-symbols-outlined">description</span>
+                        </span>
+
+                        <div>
+                            <strong>رفع ملفات المشاريع</strong>
+                            <small>إمكانية رفع ملفات مشروع التخرج ومراجعتها.</small>
+                        </div>
+                    </div>
+
+                    <div class="register-benefit">
+                        <span class="register-benefit-icon">
+                            <span class="material-symbols-outlined">fact_check</span>
+                        </span>
+
+                        <div>
+                            <strong>تدقيق وفق المعايير</strong>
+                            <small>فحص تنسيق الملف وفق المعايير المحددة.</small>
+                        </div>
+                    </div>
+
+                    <div class="register-benefit">
+                        <span class="register-benefit-icon">
+                            <span class="material-symbols-outlined">analytics</span>
+                        </span>
+
+                        <div>
+                            <strong>متابعة نتائج التدقيق</strong>
+                            <small>الاطلاع على الملاحظات والتقارير السابقة.</small>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="register-decoration">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+
+            </section>
+
+            <!-- بطاقة إنشاء الحساب -->
+            <section class="register-card">
+
+                <div class="register-card-heading">
+
+                    <div class="register-card-icon">
+                        <span class="material-symbols-outlined">person_add</span>
+                    </div>
+
+                    <h2>إنشاء حساب جديد</h2>
+
+                    <p>
+                        أدخلي بياناتك التالية للبدء في استخدام المنصة.
+                    </p>
+
+                </div>
+
+                <form id="register-form">
+
+                    <div class="form-group register-form-group">
+
+                        <label for="fullname">الاسم الكامل</label>
+
+                        <div class="register-input-wrapper">
+                            <span class="material-symbols-outlined register-input-icon">
+                                person
+                            </span>
+
+                            <input
+                                type="text"
+                                id="fullname"
+                                name="fullname"
+                                placeholder="أدخلي اسمك الكامل"
+                                autocomplete="name"
+                                required
+                            >
+                        </div>
+
+                    </div>
+
+                    <div class="form-group register-form-group">
+
+                        <label for="email">البريد الإلكتروني</label>
+
+                        <div class="register-input-wrapper">
+                            <span class="material-symbols-outlined register-input-icon">
+                                mail
+                            </span>
+
+                            <input
+                                type="email"
+                                id="email"
+                                name="email"
+                                placeholder="example@email.com"
+                                autocomplete="email"
+                                required
+                            >
+                        </div>
+
+                    </div>
+
+                    <div class="form-group register-form-group">
+
+                        <label for="password">كلمة المرور</label>
+
+                        <div class="register-input-wrapper">
+                            <span class="material-symbols-outlined register-input-icon">
+                                lock
+                            </span>
+
+                            <input
+                                type="password"
+                                id="password"
+                                name="password"
+                                placeholder="أنشئي كلمة مرور"
+                                autocomplete="new-password"
+                                minlength="8"
+                                required
+                            >
+                        </div>
+
+                        <small class="register-field-hint">
+                            يجب ألا تقل كلمة المرور عن 8 أحرف.
+                        </small>
+
+                    </div>
+
+                    <div class="form-group register-form-group">
+
+                        <label for="confirm-password">تأكيد كلمة المرور</label>
+
+                        <div class="register-input-wrapper">
+                            <span class="material-symbols-outlined register-input-icon">
+                                lock_reset
+                            </span>
+
+                            <input
+                                type="password"
+                                id="confirm-password"
+                                name="confirm_password"
+                                placeholder="أعيدي إدخال كلمة المرور"
+                                autocomplete="new-password"
+                                minlength="8"
+                                required
+                            >
+                        </div>
+
+                    </div>
+
+                    <p
+                        id="register-message"
+                        class="register-message"
+                        role="alert"
+                        aria-live="polite"
+                    ></p>
+
+                    <button
+                        id="register-button"
+                        class="register-submit-button"
+                        type="submit"
+                    >
+                        إنشاء الحساب
+                        <span class="material-symbols-outlined">arrow_back</span>
+                    </button>
+
+                    <div class="register-login-link">
+                        <span>لديك حساب بالفعل؟</span>
+
+                        <a href="{{ url_for('login') }}">
+                            تسجيل الدخول
+                        </a>
+                    </div>
+
+                </form>
+
+                <div class="register-card-footer">
+                    مدقق مشاريع التخرج
+                    <span>كلية تقنية المعلومات | جامعة مصراتة</span>
+                </div>
+
+            </section>
+
+        </div>
+
+    </main>
+
+    <script
+        type="module"
+        src="{{ url_for('static', filename='js/register.js') }}">
+    </script>
+
+</body>
+</html>

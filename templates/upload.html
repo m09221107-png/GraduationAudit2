@@ -1,0 +1,852 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>رفع وتدقيق ملف مشروع التخرج</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    
+    <script src="{{ url_for('static', filename='js/main.js') }}" defer></script>
+    <link rel="stylesheet"
+      href="{{ url_for('static', filename='css/chatbot.css') }}">
+
+<script src="{{ url_for('static', filename='js/chatbot.js') }}" defer></script>
+</head>
+
+<body class="upload-page-body">
+
+    <!-- الشريط العلوي: نفس شريط لوحة التحكم -->
+
+    <header class="site-header">
+    <div class="container header-inner">
+
+        <!-- زر الرجوع -->
+        <button type="button"
+                class="guide-header-back"
+                onclick="goBack()"
+                aria-label="رجوع"
+                title="رجوع">
+            <span class="material-symbols-outlined">arrow_forward</span>
+        </button>
+
+        <!-- الشعار -->
+        <a class="brand" href="{{ url_for('home') }}" aria-label="العودة إلى الرئيسية">
+            <span class="brand-mark">
+                <span class="material-symbols-outlined">fact_check</span>
+            </span>
+
+            <span class="brand-copy">
+                <strong>مدقق مشاريع التخرج</strong>
+                <small>كلية تقنية المعلومات | جامعة مصراتة</small>
+            </span>
+        </a>
+
+        <!-- روابط التنقل -->
+        <nav class="main-nav" aria-label="القائمة الرئيسية">
+
+            <a href="{{ url_for('home') }}#home">الرئيسية</a>
+
+            
+
+            <a class="active" href="{{ url_for('dashboard') }}">لوحة التحكم</a>
+            <a href="{{ url_for('profile') }}">الملف الشخصي</a>
+
+            <a href="{{ url_for('home') }}#about">عن المنصة</a>
+
+            <a href="{{ url_for('home') }}#services">الخدمات</a>
+
+            <a href="{{ url_for('home') }}#steps">طريقة الاستخدام</a>
+
+        </nav>
+
+        <!-- أزرار الشريط العلوي -->
+        <div class="header-actions">
+
+            <!-- الإشعارات -->
+            {% if session.get('role') == 'student' %}
+            <a href="{{ url_for('student_notifications') }}"
+               class="notification-bell"
+               title="الإشعارات"
+               aria-label="الإشعارات">
+
+                <span class="material-symbols-outlined">notifications</span>
+
+                {% if unread_notifications_count > 0 %}
+                    <span class="notification-badge">
+                        {{ unread_notifications_count }}
+                    </span>
+                {% endif %}
+
+            </a>
+            {% endif %}
+
+            <!-- تسجيل الخروج -->
+            <form action="{{ url_for('logout') }}" method="POST">
+                <button type="submit" class="button button-outline button-small">
+                    <span class="material-symbols-outlined">logout</span>
+                    تسجيل الخروج
+                </button>
+            </form>
+
+            <!-- إنشاء حساب -->
+            <a class="button button-primary button-small"
+               href="{{ url_for('register') }}">
+                إنشاء حساب
+            </a>
+
+        </div>
+
+    </div>
+</header>
+
+
+    <main class="upload-page">
+
+        <!-- المقدمة الترحيبية -->
+
+        
+<section class="upload-hero">
+
+    <div class="upload-hero-content">
+
+        <span class="upload-hero-label">
+            <span class="upload-label-dot"></span>
+            منصة تدقيق مشاريع التخرج
+        </span>
+
+        <h1>
+            راجعي مشروع تخرجك وفق معايير الدليل
+        </h1>
+
+        <p>
+            افحصي ملف مشروع التخرج للتحقق من معايير التنسيق المعتمدة،
+            وتحليل المحتوى الأكاديمي، والتعرّف على الملاحظات التي
+            تحتاج إلى مراجعة قبل التسليم.
+        </p>
+
+    </div>
+
+    <div class="upload-hero-visual" aria-hidden="true">
+
+        <div class="upload-hero-icon">
+            <span class="material-symbols-outlined">fact_check</span>
+        </div>
+
+        <span class="upload-hero-decoration decoration-one"></span>
+        <span class="upload-hero-decoration decoration-two"></span>
+
+    </div>
+
+</section>
+
+
+
+        <!-- بطاقة رفع الملف -->
+
+        <section class="upload-card">
+
+            <div class="section-heading">
+
+                <div class="section-icon">
+                    <span class="material-symbols-outlined">upload_file</span>
+                </div>
+
+                <div>
+                    <h2>رفع ملف مشروع التخرج</h2>
+
+                    <p>
+                        اختاري ملف المشروع من جهازك لبدء عملية التدقيق.
+                    </p>
+                </div>
+
+            </div>
+
+
+            <form
+                action="{{ url_for('upload') }}"
+                method="post"
+                enctype="multipart/form-data"
+                id="upload-form"
+            >
+
+                <div class="file-drop-area" id="file-drop-area">
+
+                    <div class="file-symbol">
+                        <span class="material-symbols-outlined">description</span>
+                    </div>
+
+                    <h3>أضيفي ملف مشروع التخرج هنا</h3>
+
+                    <p>
+                        اختاري ملف Word من جهازك أو اسحبيه إلى هذه المساحة
+                    </p>
+
+                    <input
+                        type="file"
+                        id="project-file"
+                        name="project_file"
+                        class="file-input"
+                        accept=".docx"
+                        required
+                    >
+
+                    <label for="project-file" class="file-label">
+                        <span class="material-symbols-outlined">folder_open</span>
+                        اختيار ملف من الكمبيوتر
+                    </label>
+
+
+                    <!-- الملف المختار -->
+
+                    <div class="selected-file" id="selected-file" aria-live="polite">
+
+                        <span class="selected-file-icon material-symbols-outlined">
+                            description
+                        </span>
+
+                        <span class="selected-file-info">
+                            <span class="selected-file-name" id="selected-file-name"></span>
+                            <span class="selected-file-size" id="selected-file-size"></span>
+                        </span>
+
+                    </div>
+
+
+                    <!-- متطلبات الملف -->
+
+                    <div class="file-requirement">
+
+                        <span class="requirement-chip">
+                            <span class="material-symbols-outlined">description</span>
+                            DOCX فقط
+                        </span>
+
+                        <span class="requirement-chip">
+                            <span class="material-symbols-outlined">article</span>
+                            ملف Microsoft Word
+                        </span>
+
+                        <span class="requirement-chip">
+                            <span class="material-symbols-outlined">computer</span>
+                            اختيار مباشر من جهازك
+                        </span>
+
+                    </div>
+
+                </div>
+
+
+                <button type="submit" class="upload-button" id="upload-button">
+
+                    <span class="material-symbols-outlined">fact_check</span>
+
+                    <span>بدء تدقيق المشروع</span>
+
+                    <span class="material-symbols-outlined upload-button-arrow">
+                        arrow_back
+                    </span>
+
+                </button>
+
+            </form>
+
+
+            <!-- رسائل الموقع -->
+
+            {% if message %}
+
+                <div class="upload-notice" role="status">
+
+                    <p>{{ message }}</p>
+
+                    {% if filename %}
+                        <p>
+                            <strong>اسم الملف:</strong>
+                            {{ filename }}
+                        </p>
+                    {% endif %}
+
+                    {% if paragraph_count is defined %}
+                        <p>
+                            <strong>عدد فقرات المستند:</strong>
+                            {{ paragraph_count }}
+                        </p>
+                    {% endif %}
+
+                </div>
+
+            {% endif %}
+
+
+            <!-- نتائج التدقيق -->
+
+            {% if results is defined and results is not none %}
+
+                <section class="audit-results" aria-labelledby="report-title">
+
+                    <div class="report-header">
+
+                        <div class="report-heading-content">
+
+                            <span class="report-kicker">
+                                نتائج الفحص
+                            </span>
+
+                            <h3 id="report-title">
+                                تقرير نتائج التدقيق
+                            </h3>
+
+                            <p class="report-subtitle">
+                                الملاحظات الناتجة عن الفحوصات المنفذة على الملف.
+                            </p>
+
+                        </div>
+
+                        <div class="report-header-icon">
+                            <span class="material-symbols-outlined">assignment_turned_in</span>
+                        </div>
+
+                    </div>
+
+
+                    <!-- ملخص النتائج -->
+
+                    <div class="report-summary">
+
+                        <div class="summary-item">
+
+                            <span class="summary-label">
+                                فقرات المستند
+                            </span>
+
+                            <span class="summary-value">
+                                {{ paragraph_count|default(0) }}
+                            </span>
+
+                        </div>
+
+
+                        <div class="summary-item">
+
+                            <span class="summary-label">
+                                الملاحظات المكتشفة
+                            </span>
+
+                            <span class="summary-value">
+                                {{ results|length }}
+                            </span>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- تحليل المحتوى الأكاديمي -->
+
+                    <section class="ai-analysis" aria-labelledby="ai-title">
+
+                        <div class="ai-analysis-heading">
+
+                            <span class="ai-analysis-icon material-symbols-outlined">
+                                auto_awesome
+                            </span>
+
+                            <div>
+                                <h4 id="ai-title">
+                                    تحليل المحتوى الأكاديمي بالذكاء الاصطناعي
+                                </h4>
+
+                                <p class="ai-analysis-description">
+                                    ملاحظات حول وضوح الأفكار وترابطها والتكرار
+                                    والنقاط التي تحتاج إلى توضيح، مع اقتراحات للتحسين.
+                                </p>
+                            </div>
+
+                        </div>
+
+
+                        {% if content_analysis_error %}
+
+                            <div class="ai-analysis-error">
+
+                                <strong>تعذر إكمال تحليل المحتوى.</strong>
+
+                                <p>{{ content_analysis_error }}</p>
+
+                                <p>
+                                    يرجى المحاولة مرة أخرى لاحقًا أو التأكد
+                                    من توفر خدمة تحليل المحتوى.
+                                </p>
+
+                            </div>
+
+                        {% elif content_analysis %}
+
+                            <div class="ai-analysis-content">{{ content_analysis }}</div>
+
+                        {% else %}
+
+                            <div class="ai-analysis-empty">
+                                لم تتوفر نتيجة لتحليل المحتوى في هذه العملية.
+                            </div>
+
+                        {% endif %}
+
+                    </section>
+
+
+                    <!-- تفاصيل الفحوصات -->
+
+                    {% if results %}
+
+                        <div class="report-list">
+
+                            {% for result in results %}
+
+                                <article class="audit-result">
+
+                                    <span class="result-status">
+
+                                        {% if result.get('check') == 'spelling' %}
+
+                                            {% if result.get('classification') == 'خطأ إملائي' %}
+                                                خطأ إملائي محتمل
+                                            {% else %}
+                                                يحتاج إلى مراجعة إملائية
+                                            {% endif %}
+
+                                        {% elif result.get('status') == 'error' %}
+
+                                            مخالفة لمعيار التنسيق
+
+                                        {% else %}
+
+                                            ملاحظة تدقيق
+
+                                        {% endif %}
+
+                                    </span>
+
+
+                                    <h4>
+
+                                        {% if result.get('check') == 'spelling' %}
+
+                                            تدقيق إملائي
+
+                                        {% else %}
+
+                                            {{ result.get('ruleName', 'ملاحظة تدقيق') }}
+
+                                        {% endif %}
+
+                                    </h4>
+
+
+                                    <p class="result-message">
+                                        {{ result.get('message', 'توجد ملاحظة تحتاج إلى المراجعة.') }}
+                                    </p>
+
+
+                                    {% if result.get('check') == 'spelling' %}
+
+                                        <div class="paragraph-text">
+
+                                            <strong>الكلمة التي تحتاج إلى مراجعة</strong>
+
+                                            <p>{{ result.get('word', 'غير محددة') }}</p>
+
+                                        </div>
+
+                                    {% endif %}
+
+
+                                    {% if result.get('check') == 'spelling' %}
+
+                                        {# لا نعرض نص الفقرة في نتائج التدقيق الإملائي #}
+
+                                    {% elif result.get('paragraphText') or result.get('offendingText') %}
+
+                                        <div class="paragraph-text">
+
+                                            <strong>الفقرة التي تحتوي على الملاحظة</strong>
+
+                                            <p>
+                                                {{ result.get('paragraphText') or result.get('offendingText') }}
+                                            </p>
+
+                                        </div>
+
+                                    {% endif %}
+
+
+                                    {% if result.get('expected') is not none or result.get('actual') is not none %}
+
+                                        <div class="result-details">
+
+                                            {% if result.get('expected') is not none %}
+
+                                                <div class="detail-item">
+
+                                                    <span class="detail-label">
+                                                        القيمة المطلوبة
+                                                    </span>
+
+                                                    <span class="detail-value">
+                                                        {{ result.get('expected') }}
+                                                    </span>
+
+                                                </div>
+
+                                            {% endif %}
+
+
+                                            {% if result.get('actual') is not none %}
+
+                                                <div class="detail-item">
+
+                                                    <span class="detail-label">
+                                                        القيمة الفعلية
+                                                    </span>
+
+                                                    <span class="detail-value">
+                                                        {{ result.get('actual') }}
+                                                    </span>
+
+                                                </div>
+
+                                            {% endif %}
+
+                                        </div>
+
+                                    {% endif %}
+
+
+                                    <div class="result-meta">
+
+                                        {% if result.get('filePage') is not none %}
+
+                                            <span class="meta-chip">
+                                                <span class="material-symbols-outlined">description</span>
+                                                رقم الصفحة في الملف: {{ result.get('filePage') }}
+                                            </span>
+
+                                        {% endif %}
+
+
+                                        {% if result.get('paragraph') is not none %}
+
+                                            <span class="meta-chip">
+                                                <span class="material-symbols-outlined">format_list_numbered</span>
+                                                رقم الفقرة: {{ result.get('paragraph') }}
+                                            </span>
+
+                                        {% endif %}
+
+
+                                        {% if result.get('category') %}
+
+                                            <span class="meta-chip">
+                                                <span class="material-symbols-outlined">category</span>
+                                                التصنيف: {{ result.get('category') }}
+                                            </span>
+
+                                        {% endif %}
+
+                                    </div>
+
+                                </article>
+
+                            {% endfor %}
+
+                        </div>
+
+                    {% else %}
+
+                        <div class="report-success">
+
+                            <span class="material-symbols-outlined">check_circle</span>
+
+                            <p>
+                                لم تسجل الفحوصات المنفذة أي ملاحظات.
+                            </p>
+
+                            <small>
+                                لا يعني ذلك بالضرورة أن الملف مطابق لجميع متطلبات الدليل،
+                                لأن النتيجة تعتمد على المعايير والفحوصات المفعّلة حاليًا.
+                            </small>
+
+                        </div>
+
+                    {% endif %}
+
+
+                    <!-- تنبيه التقرير -->
+
+                    <div class="report-note">
+
+                        <strong>تنبيه:</strong>
+
+                        يعرض هذا التقرير نتائج الفحوصات التي نُفذت بالفعل.
+                        عدم ظهور ملاحظة لا يثبت مطابقة الملف لجميع متطلبات الدليل،
+                        خاصة المعايير التي لم تتم برمجتها أو التي لا يمكن التحقق منها آليًا.
+                        كما أن تحليل الذكاء الاصطناعي يقدم ملاحظات مساعدة،
+                        ولا يُعد إثباتًا لصحة المعلومات العلمية الواردة في المشروع.
+
+                    </div>
+
+                </section>
+
+            {% endif %}
+
+
+            <!-- العودة إلى لوحة التحكم -->
+
+            <a href="{{ url_for('dashboard') }}" class="back-link">
+                <span class="material-symbols-outlined">arrow_forward</span>
+                العودة إلى لوحة التحكم
+            </a>
+
+        </section>
+
+    </main>
+
+
+    <!-- التذييل -->
+
+   <footer class="site-footer">
+
+        <div class="container footer-main">
+
+            <div class="brand footer-brand">
+
+                <span class="brand-mark">
+                    <span class="material-symbols-outlined">fact_check</span>
+                </span>
+
+                <span class="brand-copy">
+                    <strong>مدقق مشاريع التخرج</strong>
+                    <small>كلية تقنية المعلومات - جامعة مصراتة</small>
+                </span>
+
+            </div>
+
+
+            <div class="footer-links">
+                <a href="#home">الرئيسية</a>
+                <a href="#about">عن المنصة</a>
+                <a href="#services">الخدمات</a>
+                <a href="#steps">طريقة الاستخدام</a>
+            </div>
+
+
+            <div class="footer-actions">
+
+                <a href="{{ url_for('login') }}">
+                    تسجيل الدخول
+                </a>
+
+                <a href="{{ url_for('register') }}">
+                    إنشاء حساب
+                </a>
+
+            </div>
+
+        </div>
+
+
+        <div class="container footer-bottom">
+
+            <span>
+                منصة مساندة لتدقيق ملفات مشاريع التخرج.
+            </span>
+
+            <span>
+                © {{ current_year|default('2026') }} جميع الحقوق محفوظة.
+            </span>
+
+        </div>
+
+    </footer>
+
+
+    <!-- JavaScript: اختيار الملف والتحقق منه -->
+
+    <script>
+
+        const fileInput = document.getElementById("project-file");
+        const selectedFile = document.getElementById("selected-file");
+        const selectedFileName = document.getElementById("selected-file-name");
+        const selectedFileSize = document.getElementById("selected-file-size");
+
+        const dropArea = document.getElementById("file-drop-area");
+        const uploadForm = document.getElementById("upload-form");
+        const uploadButton = document.getElementById("upload-button");
+
+
+        // تحويل حجم الملف إلى صيغة مقروءة
+
+        function formatFileSize(bytes) {
+
+            if (bytes < 1024) {
+                return bytes + " بايت";
+            }
+
+            if (bytes < 1024 * 1024) {
+                return (bytes / 1024).toFixed(1) + " كيلوبايت";
+            }
+
+            return (bytes / (1024 * 1024)).toFixed(2) + " ميجابايت";
+        }
+
+
+        // عرض الملف المختار
+
+        function displaySelectedFile(file) {
+
+            if (!file) {
+
+                selectedFile.classList.remove("visible");
+
+                return;
+            }
+
+            const extension = file.name.split(".").pop().toLowerCase();
+
+            if (extension !== "docx") {
+
+                alert("يرجى اختيار ملف Word بصيغة DOCX فقط.");
+
+                fileInput.value = "";
+
+                selectedFile.classList.remove("visible");
+
+                return;
+            }
+
+            selectedFileName.textContent = file.name;
+
+            selectedFileSize.textContent = formatFileSize(file.size);
+
+            selectedFile.classList.add("visible");
+        }
+
+
+        fileInput.addEventListener("change", function () {
+
+            const file = this.files[0];
+
+            displaySelectedFile(file);
+
+        });
+
+
+        // دعم سحب الملف وإفلاته
+
+        ["dragenter", "dragover"].forEach(eventName => {
+
+            dropArea.addEventListener(eventName, function (event) {
+
+                event.preventDefault();
+
+                event.stopPropagation();
+
+                dropArea.classList.add("drag-over");
+
+            });
+
+        });
+
+
+        ["dragleave", "drop"].forEach(eventName => {
+
+            dropArea.addEventListener(eventName, function (event) {
+
+                event.preventDefault();
+
+                event.stopPropagation();
+
+                dropArea.classList.remove("drag-over");
+
+            });
+
+        });
+
+
+        dropArea.addEventListener("drop", function (event) {
+
+            const files = event.dataTransfer.files;
+
+            if (!files.length) {
+                return;
+            }
+
+            try {
+
+                const dataTransfer = new DataTransfer();
+
+                dataTransfer.items.add(files[0]);
+
+                fileInput.files = dataTransfer.files;
+
+                displaySelectedFile(files[0]);
+
+            } catch (error) {
+
+                alert("تعذر اختيار الملف. يرجى استخدام زر اختيار الملف.");
+
+            }
+
+        });
+
+
+        // منع الإرسال المتكرر وإظهار حالة الانتظار
+
+        uploadForm.addEventListener("submit", function (event) {
+
+            if (!fileInput.files.length) {
+
+                event.preventDefault();
+
+                alert("يرجى اختيار ملف المشروع أولاً.");
+
+                return;
+            }
+
+            const file = fileInput.files[0];
+
+            if (!file.name.toLowerCase().endsWith(".docx")) {
+
+                event.preventDefault();
+
+                alert("نوع الملف غير مدعوم. يرجى اختيار DOCX.");
+
+                return;
+            }
+
+            uploadButton.disabled = true;
+
+            uploadButton.innerHTML = `
+                <span class="material-symbols-outlined">hourglass_top</span>
+                جارٍ رفع الملف وتدقيقه...
+            `;
+
+        });
+
+    </script>
+{% include 'chatbot_widget.html' %}
+</body>
+
+
+
+</html>

@@ -1,0 +1,415 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>الملف الشخصي | مدقق مشاريع التخرج</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700;800&family=Material+Symbols+Outlined" rel="stylesheet">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="{{ url_for('static', filename='js/main.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='js/chatbot.js') }}" defer></script>
+
+    <link rel="stylesheet"
+      href="{{ url_for('static', filename='css/chatbot.css') }}">
+</head>
+
+<body class="student-profile-page">
+
+    <!-- الشريط العلوي -->
+   <header class="site-header">
+    <div class="container header-inner">
+
+        <!-- زر الرجوع -->
+        <button type="button"
+                class="guide-header-back"
+                onclick="goBack()"
+                aria-label="رجوع"
+                title="رجوع">
+            <span class="material-symbols-outlined">arrow_forward</span>
+        </button>
+
+        <!-- الشعار -->
+        <a class="brand" href="/" aria-label="العودة إلى الرئيسية">
+            <span class="brand-mark">
+                <span class="material-symbols-outlined">fact_check</span>
+            </span>
+
+            <span class="brand-copy">
+                <strong>مدقق مشاريع التخرج</strong>
+                <small>كلية تقنية المعلومات | جامعة مصراتة</small>
+            </span>
+        </a>
+
+        <nav class="main-nav" aria-label="القائمة الرئيسية">
+
+            {% if session.get('role') == 'admin' %}
+
+                <a class="active" href="/">الرئيسية</a>
+                <a href="{{ url_for('admin_dashboard') }}">لوحة المسؤول</a>
+                <a href="{{ url_for('profile') }}">
+    الملف الشخصي
+</a>
+                <a href="/#about">عن المنصة</a>
+                <a href="/#services">الخدمات</a>
+                <a href="/#steps">طريقة الاستخدام</a>
+
+            {% else %}
+
+                <a class="active" href="#home">الرئيسية</a>
+
+                {% if session.get('uid') %}
+                    <a href="{{ url_for('dashboard') }}">لوحة التحكم</a>
+                {% else %}
+                    <a href="#"
+                       onclick="alert('يرجى تسجيل الدخول أولاً للوصول إلى لوحة التحكم.'); return false;">
+                        لوحة التحكم
+                    </a>
+                {% endif %}
+                
+                  <a href="{{ url_for('profile') }}">
+    الملف الشخصي
+</a>
+                <a href="#about">عن المنصة</a>
+                <a href="#services">الخدمات</a>
+                <a href="#steps">طريقة الاستخدام</a>
+
+            {% endif %}
+
+        </nav>
+
+        <div class="header-actions">
+
+    {% if session.get('role') == 'student' %}
+        <a href="{{ url_for('student_notifications') }}"
+           class="notification-bell"
+           title="الإشعارات"
+           aria-label="الإشعارات">
+
+            <span class="material-symbols-outlined">notifications</span>
+
+            {% if unread_notifications_count > 0 %}
+                <span class="notification-badge">
+                    {{ unread_notifications_count }}
+                </span>
+            {% endif %}
+
+        </a>
+    {% endif %}
+
+    {% if session.get('uid') %}
+
+        <form action="{{ url_for('logout') }}"
+              method="POST"
+              style="margin: 0;">
+
+            <button type="submit"
+                    class="button button-outline button-small">
+                تسجيل الخروج
+            </button>
+              <a class="button button-primary button-small"
+               href="{{ url_for('register') }}">
+                إنشاء حساب
+            </a>
+
+        </form>
+
+        {% if session.get('role') == 'admin' %}
+            
+        {% endif %}
+
+    {% else %}
+
+        <a class="button button-outline button-small"
+           href="{{ url_for('login') }}">
+            تسجيل الدخول
+        </a>
+
+        <a class="button button-primary button-small"
+           href="{{ url_for('register') }}">
+            إنشاء حساب
+        </a>
+
+    {% endif %}
+
+</div>
+
+    </div>
+</header>
+
+
+    <main class="container student-profile-main">
+
+        <!-- عنوان الصفحة -->
+        <section class="profile-page-heading">
+
+            <div class="profile-heading-icon">
+                <span class="material-symbols-outlined">account_circle</span>
+            </div>
+
+            <div>
+                <span class="student-section-eyebrow">حسابك الشخصي</span>
+                <h1>الملف الشخصي</h1>
+                <p>
+                    يمكنك الاطلاع على بيانات حسابك وتعديل اسمك الشخصي.
+                </p>
+            </div>
+
+        </section>
+
+
+        <!-- رسالة النظام -->
+        {% if message %}
+        <div class="profile-message" role="status">
+            <span class="material-symbols-outlined">info</span>
+            {{ message }}
+        </div>
+        {% endif %}
+
+
+        <!-- بطاقة الملف الشخصي -->
+        <section class="profile-main-card">
+
+            <div class="profile-card-heading">
+
+                <div class="profile-avatar">
+                    <span class="material-symbols-outlined">person</span>
+                </div>
+
+                <div class="profile-user-heading">
+    <h2>{{ user_data.get('fullname', 'المستخدم') }}</h2>
+
+    <span>
+        {% if session.get('role') == 'admin' %}
+            حساب مسؤول
+        {% else %}
+            حساب طالب
+        {% endif %}
+    </span>
+</div>
+
+<span class="profile-role-badge">
+    {% if session.get('role') == 'admin' %}
+        <span class="material-symbols-outlined">admin_panel_settings</span>
+        مسؤول
+    {% else %}
+        <span class="material-symbols-outlined">school</span>
+        طالب
+    {% endif %}
+</span>
+
+            </div>
+
+
+            <div class="profile-divider"></div>
+
+
+            <!-- المعلومات الشخصية -->
+            <div class="profile-section-title">
+                <span class="material-symbols-outlined">person_outline</span>
+                <h3>المعلومات الشخصية</h3>
+            </div>
+
+
+            <form method="POST" action="{{ url_for('profile') }}">
+
+                <div class="profile-fields-grid">
+
+                    <!-- الاسم الكامل -->
+                    <div class="profile-field">
+                        <label for="fullname">الاسم الكامل</label>
+
+                        <div class="profile-input-wrapper">
+                            <span class="material-symbols-outlined">badge</span>
+
+                            <input
+                                type="text"
+                                id="fullname"
+                                name="fullname"
+                                value="{{ user_data.get('fullname', '') }}"
+                                maxlength="150"
+                                placeholder="أدخلي الاسم الكامل"
+                                required
+                            >
+                        </div>
+                    </div>
+
+
+                    <!-- البريد الإلكتروني -->
+                    <div class="profile-field">
+                        <label for="email">البريد الإلكتروني</label>
+
+                        <div class="profile-input-wrapper profile-readonly">
+                            <span class="material-symbols-outlined">mail</span>
+
+                            <input
+                                type="email"
+                                id="email"
+                                value="{{ user_data.get('email', '') }}"
+                                readonly
+                            >
+                        </div>
+
+                        <small class="profile-field-note">
+                            البريد الإلكتروني المرتبط بحسابك.
+                        </small>
+                    </div>
+
+
+                    <!-- نوع الحساب -->
+                    <div class="profile-field">
+                        <label>نوع الحساب</label>
+
+                        <div class="profile-info-box">
+
+    {% if session.get('role') == 'admin' %}
+
+        <span class="material-symbols-outlined">admin_panel_settings</span>
+        <span>مسؤول الموقع</span>
+
+    {% else %}
+
+        <span class="material-symbols-outlined">school</span>
+        <span>طالب</span>
+
+    {% endif %}
+
+</div>
+
+
+                    <!-- حالة الحساب -->
+                    <div class="profile-field">
+                        <label>حالة الحساب</label>
+
+                        <div class="profile-info-box">
+
+                            {% if user_data.get('active') == true %}
+
+                                <span class="material-symbols-outlined profile-active-icon">
+                                    check_circle
+                                </span>
+
+                                <span>نشط</span>
+
+                            {% else %}
+
+                                <span class="material-symbols-outlined profile-inactive-icon">
+                                    cancel
+                                </span>
+
+                                <span>غير نشط</span>
+
+                            {% endif %}
+
+                        </div>
+                    </div>
+
+                </div>
+
+
+                <!-- أزرار الصفحة -->
+                <div class="profile-form-actions">
+
+                    <button type="submit" class="profile-save-button">
+                        <span class="material-symbols-outlined">save</span>
+                        حفظ التعديلات
+                    </button>
+
+                    <a href="{{ url_for('dashboard') }}" class="profile-cancel-button">
+                        إلغاء
+                    </a>
+
+                </div>
+
+            </form>
+
+        </section>
+
+
+        <!-- معلومات الحساب -->
+        <section class="profile-security-note">
+
+            <div class="profile-security-icon">
+                <span class="material-symbols-outlined">shield</span>
+            </div>
+
+            <div>
+                <h3>حماية بيانات حسابك</h3>
+                <p>
+                    يتم عرض بيانات حسابك الشخصية فقط، ولا يمكن من خلال هذه الصفحة
+                    الوصول إلى بيانات حسابات الطلاب الآخرين.
+                </p>
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- تذييل الصفحة -->
+    <footer class="site-footer">
+
+        <div class="container footer-main">
+
+            <div class="brand footer-brand">
+
+                <span class="brand-mark">
+                    <span class="material-symbols-outlined">fact_check</span>
+                </span>
+
+                <span class="brand-copy">
+                    <strong>مدقق مشاريع التخرج</strong>
+                    <small>كلية تقنية المعلومات - جامعة مصراتة</small>
+                </span>
+
+            </div>
+
+
+            <div class="footer-links">
+                <a href="#home">الرئيسية</a>
+                <a href="#about">عن المنصة</a>
+                <a href="#services">الخدمات</a>
+                <a href="#steps">طريقة الاستخدام</a>
+            </div>
+
+
+            <div class="footer-actions">
+
+                <a href="{{ url_for('login') }}">
+                    تسجيل الدخول
+                </a>
+
+                <a href="{{ url_for('register') }}">
+                    إنشاء حساب
+                </a>
+
+            </div>
+
+        </div>
+
+
+        <div class="container footer-bottom">
+
+            <span>
+                منصة مساندة لتدقيق ملفات مشاريع التخرج.
+            </span>
+
+            <span>
+                © {{ current_year|default('2026') }} جميع الحقوق محفوظة.
+            </span>
+
+        </div>
+
+    </footer>
+{% if session.get('role') == 'student' %}
+    {% include 'chatbot_widget.html' %}
+{% endif %}
+</body>
+</html>

@@ -1,0 +1,269 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>تسجيل الدخول | موقع تدقيق مشاريع التخرج</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet"
+   href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0,0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="{{ url_for('static', filename='js/main.js') }}" defer></script>
+</head>
+
+<body class="login-page">
+
+    
+<header class="site-header">
+    <div class="container header-inner">
+
+        <!-- زر الرجوع -->
+        <button type="button"
+                class="guide-header-back"
+                onclick="goBack()"
+                aria-label="رجوع"
+                title="رجوع">
+            <span class="material-symbols-outlined">arrow_forward</span>
+        </button>
+
+        <!-- الشعار -->
+        <a class="brand" href="/" aria-label="العودة إلى الرئيسية">
+            <span class="brand-mark">
+                <span class="material-symbols-outlined">fact_check</span>
+            </span>
+
+            <span class="brand-copy">
+                <strong>مدقق مشاريع التخرج</strong>
+                <small>كلية تقنية المعلومات | جامعة مصراتة</small>
+            </span>
+        </a>
+
+        <nav class="main-nav" aria-label="القائمة الرئيسية">
+
+            {% if session.get('role') == 'admin' %}
+
+                <a class="active" href="/">الرئيسية</a>
+                
+                <a href="{{ url_for('profile') }}">
+    الملف الشخصي
+</a>
+                <a href="/#about">عن المنصة</a>
+                <a href="/#services">الخدمات</a>
+                <a href="/#steps">طريقة الاستخدام</a>
+
+            {% else %}
+
+                <a class="active" href="#home">الرئيسية</a>
+
+                
+                
+                  <a href="{{ url_for('profile') }}">
+    الملف الشخصي
+</a>
+                <a href="#about">عن المنصة</a>
+                <a href="#services">الخدمات</a>
+                <a href="#steps">طريقة الاستخدام</a>
+
+            {% endif %}
+
+        </nav>
+
+        <div class="header-actions">
+
+            {% if session.get('role') == 'admin' %}
+
+                <form action="{{ url_for('logout') }}"
+                      method="POST"
+                      style="margin: 0;">
+
+                    <button type="submit"
+                            class="button button-outline button-small">
+                        تسجيل الخروج
+                    </button>
+
+                </form>
+
+            {% else %}
+
+                <a class="button button-outline button-small"
+                   href="{{ url_for('login') }}">
+                    تسجيل الدخول
+                </a>
+
+                <a class="button button-primary button-small"
+                   href="{{ url_for('register') }}">
+                    إنشاء حساب
+                </a>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+</header>
+
+
+    <main class="login-main">
+
+        <div class="login-layout">
+
+            <!-- الجانب التعريفي -->
+            <section class="login-welcome">
+
+                <span class="login-eyebrow">
+                    منصة تدقيق مشاريع التخرج
+                </span>
+
+                <h1>
+                    خطوتك الأولى نحو
+                    <span>مشروع تخرج متكامل</span>
+                </h1>
+
+                <p class="login-welcome-description">
+                    سجّلي الدخول للوصول إلى خدمات تدقيق ملفات مشاريع التخرج،
+                    ومراجعة نتائج التنسيق والتحليل الأكاديمي وفق معايير دليل
+                    كلية تقنية المعلومات بجامعة مصراتة.
+                </p>
+
+                <div class="login-benefits">
+
+                    <div class="login-benefit">
+                        <span class="benefit-icon">✓</span>
+                        <div>
+                            <strong>تدقيق التنسيق</strong>
+                            <small>مراجعة تنسيق الملف وفق المعايير المحددة.</small>
+                        </div>
+                    </div>
+
+                    <div class="login-benefit">
+                        <span class="benefit-icon">✓</span>
+                        <div>
+                            <strong>تحليل المحتوى</strong>
+                            <small>المساعدة في مراجعة المحتوى الأكاديمي.</small>
+                        </div>
+                    </div>
+
+                    <div class="login-benefit">
+                        <span class="benefit-icon">✓</span>
+                        <div>
+                            <strong>نتائج واضحة</strong>
+                            <small>عرض الملاحظات والنتائج في تقرير منظم.</small>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="login-decoration">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+
+            </section>
+
+            <!-- بطاقة تسجيل الدخول -->
+            <section class="login-card">
+
+                <div class="login-card-heading">
+
+                    <div class="login-card-icon">
+                        <span>↗</span>
+                    </div>
+
+                    <h2>مرحبًا بعودتك</h2>
+
+                    <p>
+                        أدخلي بيانات حسابك للمتابعة إلى المنصة.
+                    </p>
+
+                </div>
+
+                <form id="login-form">
+
+                    <div class="form-group login-form-group">
+
+                        <label for="email">البريد الإلكتروني</label>
+
+                        <div class="login-input-wrapper">
+                            <span class="login-input-icon">✉</span>
+
+                            <input
+                                type="email"
+                                id="email"
+                                name="email"
+                                placeholder="example@email.com"
+                                autocomplete="username"
+                                required
+                            >
+                        </div>
+
+                    </div>
+
+                    <div class="form-group login-form-group">
+
+                        <label for="password">كلمة المرور</label>
+
+                        <div class="login-input-wrapper">
+                            <span class="login-input-icon">▣</span>
+
+                            <input
+                                type="password"
+                                id="password"
+                                name="password"
+                                placeholder="أدخلي كلمة المرور"
+                                autocomplete="current-password"
+                                required
+                            >
+                        </div>
+
+                    </div>
+
+                    <p
+                        id="login-message"
+                        class="login-message"
+                        role="alert"
+                        aria-live="polite"
+                    ></p>
+
+                    <button
+                        id="login-button"
+                        class="login-submit-button"
+                        type="submit"
+                    >
+                        تسجيل الدخول
+                        <span>←</span>
+                    </button>
+
+                    <div class="login-register">
+                        <span>ليس لديك حساب؟</span>
+                        <a href="{{ url_for('register') }}">
+                            إنشاء حساب جديد
+                        </a>
+                    </div>
+
+                </form>
+
+                <div class="login-card-footer">
+                    موقع تدقيق ملفات مشاريع التخرج
+                    <span>جامعة مصراتة</span>
+                </div>
+
+            </section>
+
+        </div>
+
+    </main>
+
+    <script
+        type="module"
+        src="{{ url_for('static', filename='js/login.js') }}">
+    </script>
+
+</body>
+</html>

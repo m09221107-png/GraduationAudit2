@@ -1,0 +1,836 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>لوحة تحكم المسؤول | مدقق مشاريع التخرج</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700;800&family=Material+Symbols+Outlined" rel="stylesheet">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="{{ url_for('static', filename='js/main.js') }}" defer></script>
+
+   
+</head>
+
+<body class="admin-dashboard-page">
+
+    <!-- الشريط العلوي -->
+    
+
+<header class="site-header">
+        <div class="container header-inner">
+            <button type="button"
+                class="guide-header-back"
+                onclick="goBack()"
+                aria-label="رجوع"
+                title="رجوع">
+            <span class="material-symbols-outlined">arrow_forward</span>
+        </button>
+
+            <a class="brand" href="{{ url_for('home') }}" aria-label="العودة إلى الرئيسية">
+
+                <span class="brand-mark">
+                    <span class="material-symbols-outlined">fact_check</span>
+                </span>
+
+                <span class="brand-copy">
+                    <strong>مدقق مشاريع التخرج</strong>
+                    <small>كلية تقنية المعلومات | جامعة مصراتة</small>
+                </span>
+
+            </a>
+
+            <nav class="main-nav" aria-label="القائمة الرئيسية">
+
+    
+
+    <a href="{{ url_for('home') }}#home">
+        الرئيسية
+    </a>
+    <a class="active" href="{{ url_for('admin_dashboard') }}">
+       لوحة المسؤول
+    </a>
+    <a href="{{ url_for('profile') }}">
+    الملف الشخصي
+</a>
+
+    <a href="{{ url_for('home') }}#about">
+        عن المنصة
+    </a>
+
+    <a href="{{ url_for('home') }}#services">
+        الخدمات
+    </a>
+
+    <a href="{{ url_for('home') }}#steps">
+        طريقة الاستخدام
+    </a>
+
+</nav>
+
+            <div class="header-actions">
+                
+                {% if session.get('role') == 'student' %}
+{% if session.get('role') == 'student' %}
+
+<a href="{{ url_for('student_notifications') }}"
+   class="notification-bell"
+   title="الإشعارات"
+   aria-label="الإشعارات">
+
+    <span class="material-symbols-outlined">notifications</span>
+
+    {% if unread_notifications_count > 0 %}
+        <span class="notification-badge">
+            {{ unread_notifications_count }}
+        </span>
+    {% endif %}
+
+</a>
+
+{% endif %}
+{% endif %}
+
+
+                <form action="{{ url_for('logout') }}" method="POST">
+                    <button type="submit" class="button button-outline button-small">
+                        <span class="material-symbols-outlined">logout</span>
+                        تسجيل الخروج
+                    </button>
+                </form>
+                <a class="button button-primary button-small"
+                   href="{{ url_for('register') }}">
+                    إنشاء حساب
+                </a>
+
+            </div>
+
+        </div>
+    </header>
+
+
+
+
+    <main class="container admin-dashboard">
+
+        <!-- رسالة الخطأ -->
+        {% if statistics_error %}
+
+        <div class="admin-error-message">
+            <span class="material-symbols-outlined"
+                  style="vertical-align:middle; margin-left:5px;">
+                warning
+            </span>
+
+            {{ statistics_error }}
+        </div>
+
+        {% endif %}
+
+
+        <!-- الترحيب -->
+        <section class="admin-welcome">
+
+            <div class="admin-welcome-content">
+
+                <span class="admin-welcome-label">
+
+                    <span class="material-symbols-outlined">
+                        admin_panel_settings
+                    </span>
+
+                    مساحة المسؤول
+
+                </span>
+
+                <h1>
+                    مرحبًا بك في
+                    <span>لوحة تحكم المسؤول</span>
+                </h1>
+
+                <p>
+                    من هنا يمكنك متابعة نشاط منصة تدقيق مشاريع التخرج،
+                    والاطلاع على إحصائيات الاستخدام، وإدارة معايير التدقيق
+                    ومتابعة عمليات الفحص.
+                </p>
+
+            </div>
+
+            <div class="admin-welcome-visual">
+
+                <div class="admin-welcome-circle">
+
+                    <span class="material-symbols-outlined">
+                        dashboard
+                    </span>
+
+                </div>
+
+                <span class="admin-welcome-decoration one"></span>
+                <span class="admin-welcome-decoration two"></span>
+
+            </div>
+
+        </section>
+
+
+        <!-- إحصائيات الطلاب -->
+        <section class="admin-section">
+
+            <div class="admin-section-heading">
+
+                <div>
+                    <span class="admin-section-eyebrow">
+                        نظرة عامة
+                    </span>
+
+                    <h2>إحصائيات المستخدمين</h2>
+
+                    <p>
+                        ملخص حسابات الطلاب المسجلة في المنصة.
+                    </p>
+                </div>
+
+            </div>
+
+
+            <div class="admin-stats-grid">
+
+                <article class="admin-stat-card">
+
+                    <div class="admin-stat-icon stat-green">
+                        <span class="material-symbols-outlined">
+                            groups
+                        </span>
+                    </div>
+
+                    <div class="admin-stat-info">
+                        <span>إجمالي الطلاب</span>
+
+                        <strong>
+                            {{ statistics.total_students }}
+                        </strong>
+
+                        <small>جميع حسابات الطلاب</small>
+                    </div>
+
+                </article>
+
+
+                <article class="admin-stat-card">
+
+                    <div class="admin-stat-icon stat-blue">
+                        <span class="material-symbols-outlined">
+                            person_check
+                        </span>
+                    </div>
+
+                    <div class="admin-stat-info">
+                        <span>الحسابات النشطة</span>
+
+                        <strong>
+                            {{ statistics.active_students }}
+                        </strong>
+
+                        <small>حسابات مفعّلة</small>
+                    </div>
+
+                </article>
+
+
+                <article class="admin-stat-card">
+
+                    <div class="admin-stat-icon stat-orange">
+                        <span class="material-symbols-outlined">
+                            person_off
+                        </span>
+                    </div>
+
+                    <div class="admin-stat-info">
+                        <span>الحسابات غير النشطة</span>
+
+                        <strong>
+                            {{ statistics.inactive_students }}
+                        </strong>
+
+                        <small>حسابات غير مفعّلة</small>
+                    </div>
+
+                </article>
+
+
+                <article class="admin-stat-card">
+
+                    <div class="admin-stat-icon stat-yellow">
+                        <span class="material-symbols-outlined">
+                            verified_user
+                        </span>
+                    </div>
+
+                    <div class="admin-stat-info">
+                        <span>متوسط نسبة المطابقة</span>
+
+                        <strong>
+                            {% if statistics.average_compliance is not none %}
+                                {{ statistics.average_compliance }}%
+                            {% else %}
+                                —
+                            {% endif %}
+                        </strong>
+
+                        <small>للتقارير ذات النسب المتاحة</small>
+                    </div>
+
+                </article>
+
+            </div>
+
+        </section>
+
+
+        <!-- إحصائيات التدقيق -->
+        <section class="admin-section">
+
+            <div class="admin-section-heading">
+
+                <div>
+                    <span class="admin-section-eyebrow">
+                        أداء المنصة
+                    </span>
+
+                    <h2>إحصائيات عمليات التدقيق</h2>
+
+                    <p>
+                        متابعة عدد عمليات التدقيق وحالاتها.
+                    </p>
+                </div>
+
+            </div>
+
+
+            <div class="admin-stats-grid">
+
+                <article class="admin-stat-card">
+
+                    <div class="admin-stat-icon stat-green">
+                        <span class="material-symbols-outlined">
+                            fact_check
+                        </span>
+                    </div>
+
+                    <div class="admin-stat-info">
+                        <span>إجمالي عمليات التدقيق</span>
+
+                        <strong>
+                            {{ statistics.total_audits }}
+                        </strong>
+
+                        <small>منذ بدء استخدام المنصة</small>
+                    </div>
+
+                </article>
+
+
+                <article class="admin-stat-card">
+
+                    <div class="admin-stat-icon stat-blue">
+                        <span class="material-symbols-outlined">
+                            task_alt
+                        </span>
+                    </div>
+
+                    <div class="admin-stat-info">
+                        <span>عمليات مكتملة</span>
+
+                        <strong>
+                            {{ statistics.completed_audits }}
+                        </strong>
+
+                        <small>عمليات انتهى تدقيقها</small>
+                    </div>
+
+                </article>
+
+
+                <article class="admin-stat-card">
+
+                    <div class="admin-stat-icon stat-yellow">
+                        <span class="material-symbols-outlined">
+                            pending_actions
+                        </span>
+                    </div>
+
+                    <div class="admin-stat-info">
+                        <span>عمليات قيد المعالجة</span>
+
+                        <strong>
+                            {{ statistics.in_progress_audits }}
+                        </strong>
+
+                        <small>عمليات غير مكتملة</small>
+                    </div>
+
+                </article>
+
+
+                <article class="admin-stat-card">
+
+                    <div class="admin-stat-icon stat-orange">
+                        <span class="material-symbols-outlined">
+                            today
+                        </span>
+                    </div>
+
+                    <div class="admin-stat-info">
+                        <span>عمليات اليوم</span>
+
+                        <strong>
+                            {{ statistics.today_audits }}
+                        </strong>
+
+                        <small>عمليات التدقيق خلال اليوم</small>
+                    </div>
+
+                </article>
+
+            </div>
+
+        </section>
+
+
+        <!-- ملخص إضافي -->
+        <section class="admin-section">
+
+            <div class="admin-secondary-grid">
+
+                <article class="admin-secondary-card">
+
+                    <div class="secondary-card-top">
+
+                        <h3>نشاط آخر 7 أيام</h3>
+
+                        <span class="material-symbols-outlined">
+                            date_range
+                        </span>
+
+                    </div>
+
+                    <strong class="secondary-main-number">
+                        {{ statistics.week_audits }}
+                    </strong>
+
+                    <div class="secondary-details">
+                        <span>إجمالي عمليات التدقيق خلال الأسبوع</span>
+                    </div>
+
+                </article>
+
+
+                <article class="admin-secondary-card">
+
+                    <div class="secondary-card-top">
+
+                        <h3>معايير التدقيق</h3>
+
+                        <span class="material-symbols-outlined">
+                            rule
+                        </span>
+
+                    </div>
+
+                    <strong class="secondary-main-number">
+                        {{ statistics.total_rules }}
+                    </strong>
+
+                    <div class="secondary-details">
+
+                        <span>
+                            مفعّلة:
+                            <strong>{{ statistics.active_rules }}</strong>
+                        </span>
+
+                        <span>
+                            غير مفعّلة:
+                            <strong>{{ statistics.inactive_rules }}</strong>
+                        </span>
+
+                    </div>
+
+                </article>
+
+
+                <article class="admin-secondary-card">
+
+                    <div class="secondary-card-top">
+
+                        <h3>متوسط المطابقة</h3>
+
+                        <span class="material-symbols-outlined">
+                            analytics
+                        </span>
+
+                    </div>
+
+                    <strong class="secondary-main-number">
+
+                        {% if statistics.average_compliance is not none %}
+                            {{ statistics.average_compliance }}%
+                        {% else %}
+                            —
+                        {% endif %}
+
+                    </strong>
+
+                    <div class="secondary-details">
+                        <span>متوسط التقارير ذات النتائج الرقمية</span>
+                    </div>
+
+                </article>
+
+            </div>
+
+        </section>
+
+
+        <!-- نشاط الموقع -->
+        <section class="admin-section">
+
+            <div class="admin-section-heading">
+
+                <div>
+                    <span class="admin-section-eyebrow">
+                        متابعة الاستخدام
+                    </span>
+
+                    <h2>نشاط المنصة خلال آخر 7 أيام</h2>
+
+                    <p>
+                        عدد عمليات التدقيق المسجلة في كل يوم.
+                    </p>
+                </div>
+
+            </div>
+
+
+            <div class="admin-activity-card">
+
+                {% if daily_activity %}
+
+                <div class="activity-chart-list">
+
+                    {% for item in daily_activity %}
+
+                    <div class="activity-chart-row">
+
+                        <span class="activity-chart-day">
+                            {{ item.day_name }}
+                        </span>
+
+                        <div class="activity-chart-track">
+
+                            <div class="activity-chart-bar"
+                             style="--bar-width: {{ item.bar_width }}%;">
+                            </div>
+
+                        </div>
+
+                        <span class="activity-chart-count">
+                            {{ item.count }}
+                        </span>
+
+                    </div>
+
+                    {% endfor %}
+
+                </div>
+
+                {% else %}
+
+                <div class="admin-empty-state">
+
+                    <span class="material-symbols-outlined">
+                        bar_chart
+                    </span>
+
+                    لا توجد بيانات نشاط متاحة حاليًا.
+
+                </div>
+
+                {% endif %}
+
+            </div>
+
+        </section>
+
+
+        <!-- آخر عمليات التدقيق -->
+        <section class="admin-section">
+
+            <div class="admin-section-heading">
+
+                <div>
+                    <span class="admin-section-eyebrow">
+                        أحدث العمليات
+                    </span>
+
+                    <h2>آخر عمليات التدقيق</h2>
+
+                    <p>
+                        أحدث الملفات التي تم رفعها إلى المنصة.
+                    </p>
+                </div>
+
+            </div>
+
+
+            <div class="admin-table-card">
+
+                {% if recent_audits %}
+
+                <div class="admin-table-wrapper">
+
+                    <table class="admin-audits-table">
+
+                        <thead>
+
+                            <tr>
+                                <th>اسم الملف</th>
+                                <th>تاريخ التدقيق</th>
+                                <th>الحالة</th>
+                                <th>نسبة المطابقة</th>
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            {% for audit in recent_audits %}
+
+                            <tr>
+
+                                <td>
+
+                                    <div class="admin-filename">
+
+                                        <span class="material-symbols-outlined">
+                                            description
+                                        </span>
+
+                                        {{ audit.filename }}
+
+                                    </div>
+
+                                </td>
+
+                                <td>
+                                    {{ audit.display_date }}
+                                </td>
+
+                                <td>
+
+                                    <span class="admin-status {{ audit.status_class }}">
+                                        {{ audit.status_text }}
+                                    </span>
+
+                                </td>
+
+                                <td>
+
+                                    {% if audit.compliance_percentage is not none %}
+                                        {{ audit.compliance_percentage }}%
+                                    {% else %}
+                                        غير متاحة
+                                    {% endif %}
+
+                                </td>
+
+                            </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                {% else %}
+
+                <div class="admin-empty-state">
+
+                    <span class="material-symbols-outlined">
+                        folder_open
+                    </span>
+
+                    لا توجد عمليات تدقيق مسجلة حتى الآن.
+
+                </div>
+
+                {% endif %}
+
+            </div>
+
+        </section>
+
+
+        <!-- الخدمات الإدارية -->
+        <section class="admin-section">
+
+            <div class="admin-section-heading">
+
+                <div>
+                    <span class="admin-section-eyebrow">
+                        إدارة المنصة
+                    </span>
+
+                    <h2>الخدمات الإدارية</h2>
+
+                    <p>
+                        الوصول السريع إلى الوظائف الأساسية للمسؤول.
+                    </p>
+                </div>
+
+            </div>
+
+
+            <div class="admin-actions-grid">
+
+                <a href="{{ url_for('manage_rules') }}"
+                   class="admin-action-card">
+
+                    <span class="admin-action-icon">
+                        <span class="material-symbols-outlined">
+                            rule
+                        </span>
+                    </span>
+
+                    <span class="admin-action-text">
+                        <h3>إدارة معايير التدقيق</h3>
+                        <p>
+                            إضافة المعايير وتعديلها وتفعيلها أو تعطيلها.
+                        </p>
+                    </span>
+
+                    <span class="material-symbols-outlined admin-action-arrow">
+                        arrow_back
+                    </span>
+
+                </a>
+
+
+                <a href="{{ url_for('home') }}"
+                   class="admin-action-card">
+
+                    <span class="admin-action-icon">
+                        <span class="material-symbols-outlined">
+                            public
+                        </span>
+                    </span>
+
+                    <span class="admin-action-text">
+                        <h3>الصفحة الرئيسية</h3>
+                        <p>
+                            الانتقال إلى الصفحة الرئيسية للمنصة.
+                        </p>
+                    </span>
+
+                    <span class="material-symbols-outlined admin-action-arrow">
+                        arrow_back
+                    </span>
+
+                </a>
+
+            </div>
+
+        </section>
+
+
+        <!-- تنبيه -->
+        <section class="admin-notice">
+
+            <span class="material-symbols-outlined">
+                info
+            </span>
+
+            <div>
+
+                <h3>ملاحظة إدارية</h3>
+
+                <p>
+                    تُحدّث الإحصائيات عند فتح لوحة التحكم اعتمادًا على
+                    البيانات المحفوظة في قاعدة بيانات Firebase.
+                    وتعتمد دقة النتائج على اكتمال البيانات المسجلة.
+                </p>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- التذييل -->
+   <footer class="site-footer">
+
+        <div class="container footer-main">
+
+            <div class="brand footer-brand">
+
+                <span class="brand-mark">
+                    <span class="material-symbols-outlined">fact_check</span>
+                </span>
+
+                <span class="brand-copy">
+                    <strong>مدقق مشاريع التخرج</strong>
+                    <small>كلية تقنية المعلومات - جامعة مصراتة</small>
+                </span>
+
+            </div>
+
+
+            <div class="footer-links">
+                <a href="#home">الرئيسية</a>
+                <a href="#about">عن المنصة</a>
+                <a href="#services">الخدمات</a>
+                <a href="#steps">طريقة الاستخدام</a>
+            </div>
+
+
+            <div class="footer-actions">
+
+                <a href="{{ url_for('login') }}">
+                    تسجيل الدخول
+                </a>
+
+                <a href="{{ url_for('register') }}">
+                    إنشاء حساب
+                </a>
+
+            </div>
+
+        </div>
+
+
+        <div class="container footer-bottom">
+
+            <span>
+                منصة مساندة لتدقيق ملفات مشاريع التخرج.
+            </span>
+
+            <span>
+                © {{ current_year|default('2026') }} جميع الحقوق محفوظة.
+            </span>
+
+        </div>
+
+    </footer>
+
+</body>
+</html>
